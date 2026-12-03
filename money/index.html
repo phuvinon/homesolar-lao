@@ -523,7 +523,7 @@ function vSet() {
     '<button class="btn ghost full" style="margin-top:6px" onclick="$(\'hl\').insertAdjacentHTML(\'beforeend\',hRow(\'\',Date.now()))">＋ ເພີ່ມຜູ້ຊ່ວຍ</button>' +
     '<label class="f">ປ່ຽນ PIN ເຈົ້າຂອງ (ວ່າງ = ບໍ່ປ່ຽນ)</label><input class="inp" id="newPin" type="password" inputmode="numeric" maxlength="8">' +
     '<button class="btn pri full" style="margin-top:10px" onclick="saveSet()">💾 ບັນທຶກຜູ້ຊ່ວຍ / PIN</button></div>';
-  h += '<div class="card"><h3>🛒 Pancake</h3><p class="muted">' + (S.pancakeReady ? 'ເຊື່ອມແລ້ວ · ດຶງອັດຕະໂນມັດທຸກຊົ່ວໂມງ · ລ່າສຸດ ' + esc(S.lastSync || '—') : '⚠️ ຍັງບໍ່ໄດ້ໃສ່ PANCAKE_API_KEY ໃນ Apps Script') + '</p>' +
+  h += '<div class="card"><h3>📋 ແອບວຽກ</h3><p class="muted">ເຊົາດຶງຈາກ Pancake ແລ້ວ · ລາຍຮັບ/ລາຍຈ່າຍ ດຶງຈາກແອບຕາຕະລາງວຽກ (ບິນຂາຍ, ໃບສັ່ງເຄື່ອງ, ວຽກຮົ້ວ) ທຸກຊົ່ວໂມງ</p>' +
     '<button class="btn ghost full" style="margin-top:8px" onclick="act(\'api_syncNow\').then(function(d){toast(d.syncMsg)})">🔄 ດຶງດຽວນີ້</button></div>';
   [['co', '🏢 ໝວດບໍລິສັດ'], ['me', '🏠 ໝວດສ່ວນຕົວ'], ['x', '⇄ ໝວດໂອນ']].forEach(function (b) {
     var cs = (S.cats || []).filter(function (c) { return c.book === b[0]; });
