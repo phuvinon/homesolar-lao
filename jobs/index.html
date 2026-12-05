@@ -2255,11 +2255,6 @@ function isLampName(n) { // ນັບສະເພາະດອກໄຟ ບໍ່
   return /ໄຟ|solaro|spotlight|sword|aura|\d+\s*w/i.test(n);
 }
 function lampQty(items) { return (items || []).reduce(function (a, it) { return a + (isLampName(it.name || it.t) ? (Number(it.qty) || 1) : 0); }, 0); }
-function jobLamps(j) { // ດອກທີ່ນັບເຂົ້າເປົ້າທີມ: ວຽກຕິດຕັ້ງ + ສົ່ງເຄື່ອງ
-  var inst = isInstallJob(j); if (!inst && !/ສົ່ງເຄື່ອງ/.test(j.type || '')) return 0;
-  var n = 0; (S.orders || []).forEach(function (o) { if (o.jobId === j.id && (o.status === 'confirmed' || o.status === 'done')) n += lampQty(o.items); });
-  return (inst && j.points) || n || lampQty(j.equipment);
-}
 /* ===== ຜົນງານຂອງຊ່າງ ===== */
 var STATS = null; // ເປີດຈາກລິ້ງສ່ວນຕົວ ?me=..&k=..
 var ST_LBL = { ok: 'ປົກກະຕິ', late: 'ມາຊ້າ', abs: 'ຂາດ' };
@@ -2280,7 +2275,7 @@ function statsHtml(d) {
   var h = '<div style="background:#0d1b3e;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px"><div style="color:#b8c2dc;font-size:13px">ສະບາຍດີ ' + esc(d.name) + ' · ເດືອນ ' + mo + '/' + y + '</div>' +
     '<div>' + (d.paid ? 'ຈ່າຍແລ້ວ ' + esc(d.paid.date) : 'ເງິນທີ່ຄາດວ່າຈະໄດ້ເດືອນນີ້') + '</div><div style="font-size:32px;font-weight:800;color:#f0a500">' + money(d.paid ? d.paid.amount : d.total) + ' ກີບ</div>' +
     '<div style="color:#b8c2dc;font-size:12.5px">🟢 ອັບເດດ ' + esc(d.updated) + ' · ຈ່າຍຈິງຫຼັງສິ້ນເດືອນ</div></div>';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ+ສົ່ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
     '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">ລວມດອກສົ່ງເຄື່ອງ</div></div></div>';
   h += '<div class="card"><h3>🎯 ເປົ້າທີມ</h3><div style="position:relative;height:18px;background:rgba(148,163,184,.3);border-radius:10px;margin:24px 0"><div style="height:100%;width:' + Math.min(100, d.team / scale * 100) + '%;background:#f0a500;border-radius:10px"></div>' +
     [[40, '200,000'], [55, '500,000'], [70, '900,000']].map(function (t) { return '<div style="position:absolute;left:' + t[0] / scale * 100 + '%;top:-4px;bottom:-4px;width:2px;background:currentColor"><span style="position:absolute;top:-19px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap">' + t[0] + (d.team >= t[0] ? ' ✅' : '') + '</span><span style="position:absolute;top:27px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap">' + t[1] + '</span></div>'; }).join('') +
@@ -2293,7 +2288,7 @@ function statsHtml(d) {
       if (p[0] === 'fee') note = ' <small class="muted">' + payPts(d.feePts) + ' ຈຸດ</small>';
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:' + p[2] + '"></i>' + p[1] + note + '</span><b>' + money(d[p[0]]) + '</b></div>';
     }).join('') + '</div>';
-  h += '<div class="card"><h3>📊 ຕິດຕັ້ງ+ສົ່ງ ແຕ່ລະມື້ (ດອກ)</h3>' + statsChart(d, last) + '</div>';
+  h += '<div class="card"><h3>📊 ຕິດຕັ້ງແຕ່ລະມື້ (ດອກ)</h3>' + statsChart(d, last) + '</div>';
   var col = { ok: ['#dcfce7', '#166534', '✓'], late: ['#fef3c7', '#92400e', '⏰ ຊ້າ'], abs: ['#fee2e2', '#991b1b', '✕ ຂາດ'] };
   h += '<div class="card"><h3>📅 ການມາວຽກ</h3><p style="margin-bottom:8px">✅ ປົກກະຕິ ' + d.c.ok + ' · ⏰ ຊ້າ ' + d.c.late + '/2 · ❌ ຂາດ ' + d.c.abs + '</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px">' +
     ['ອາ', 'ຈ', 'ອ', 'ພ', 'ພຫ', 'ສຸ', 'ສ'].map(function (x) { return '<div class="muted" style="font-size:11px">' + x + '</div>'; }).join('');
@@ -2383,7 +2378,7 @@ function payMonth(m) {
   jobs.forEach(function (j) {
     var crew = payCrew(j); if (!crew.length) return;
     if (isInstallJob(j) && !j.points) noPts.push(j);
-    team += jobLamps(j);
+    if (isInstallJob(j)) team += j.points || 0;
     crew.forEach(function (id) {
       var x = per[id]; if (isInstallJob(j)) x.pts += (j.points || 0) / crew.length;
       if (j.points) x.jobs.push({ j: j, n: crew.length });
@@ -2403,7 +2398,7 @@ function laborCard() {
   var d = payMonth(m), nx = payNextTier(d.team);
   var h = '<div class="card" id="lbCard"><h3>💵 ເງິນເດືອນຊ່າງ ' + m.slice(5) + '/' + m.slice(0, 4) + '</h3>';
   if (ms.length > 1) h += '<div class="filters" style="margin:0 0 8px">' + ms.map(function (x, i) { return '<button class="fchip' + (m === x ? ' on' : '') + '" onclick="UI.payM=\'' + x + '\';render()">' + (i ? 'ເດືອນກ່ອນ' : 'ເດືອນນີ້') + '</button>'; }).join('') + '</div>';
-  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ທີມຕິດຕັ້ງ+ສົ່ງ (ດອກ) <b>' + d.team + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.team)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.team) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
+  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ທີມຕິດຕັ້ງ (ດອກ) <b>' + d.team + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.team)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.team) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
   payTechs().forEach(function (t) {
     var x = d.per[t.id], base = PAY.sal + x.com + x.team;
     h += '<div class="card" style="padding:9px 12px;margin:8px 0 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">👷 ' + esc(t.name) + '</b><b>' + money(x.paid ? x.paid.amount : base) + '</b></div>' +
@@ -2417,7 +2412,7 @@ function laborCard() {
   var old = laborLedger().reduce(function (a, x) { return a + x.due; }, 0);
   if (old > 0) h += '<p style="font-size:13px;margin-top:8px">📌 ຄ່າແຮງລາຍວັນເກົ່າ (ກ່ອນ 12/2026) ຄ້າງ <b>' + money(old) + '</b> <button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="laborPaySheet()">ຈ່າຍ</button></p>';
   h += '<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="laborHistory()">📜 ປະຫວັດການຈ່າຍ + ຫຼັກຖານ</button></div>';
-  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ເປົ້າທີມ 40/55/70 ດອກ (ຕິດຕັ້ງ+ສົ່ງ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ)</p></div>';
+  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ເປົ້າທີມ 40/55/70 ດອກ (ສະເພາະຕິດຕັ້ງ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ)</p></div>';
   return h;
 }
 function payDetail(tid) {
