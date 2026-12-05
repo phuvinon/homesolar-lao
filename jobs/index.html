@@ -611,6 +611,7 @@ function ask(opts) {
 
 /* ================= ໂຄງໜ້າຈໍ ================= */
 function render() {
+  if (STATS) return;
   (S.products || []).forEach(function (p) { p.stock = stockNow(p); });
   if (!UI.loaded) return;
   if (!isOwnerMe()) return renderTech();
@@ -2248,6 +2249,133 @@ function isInstallJob(j) { return /ຕິດຕັ້ງດອກໄຟ/.test(j.
 function payMonths() { var d = new Date(); return [ymd(d).slice(0, 7), ymd(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7)].filter(function (m) { return m >= PAY.from.slice(0, 7); }); }
 function payTier(pts) { for (var i = 0; i < PAY.tiers.length; i++) if (pts >= PAY.tiers[i][0]) return PAY.tiers[i][1]; return 0; }
 function payNextTier(pts) { for (var i = PAY.tiers.length - 1; i >= 0; i--) if (pts < PAY.tiers[i][0]) return PAY.tiers[i]; return null; }
+function isLampName(n) { // ນັບສະເພາະດອກໄຟ ບໍ່ນັບເສົາ/ຖານ/ຂໍ້ຕໍ່/ຄ່າບໍລິການ/ເຄື່ອງແຄ້ມ
+  n = String(n || '').trim();
+  if (/^(solaro\s*)?(ເສົາ|ຖານ|ຕີນ|ຂໍ້ຕໍ່|ຄ່າ|ຂົນສົ່ງ|ຈັດສົ່ງ|ບໍລິການ|ຕິດຕັ້ງ|ແຮງງານ|ປະກັນ|ເຕັ້ນ|ໂຕະ|ຕັ່ງ|ຜ້າ|ພັດລົມ)/i.test(n) || /fan|camp/i.test(n)) return false;
+  return /ໄຟ|solaro|spotlight|sword|aura|\d+\s*w/i.test(n);
+}
+function lampQty(items) { return (items || []).reduce(function (a, it) { return a + (isLampName(it.name || it.t) ? (Number(it.qty) || 1) : 0); }, 0); }
+function jobLamps(j) { // ດອກທີ່ນັບເຂົ້າເປົ້າທີມ: ວຽກຕິດຕັ້ງ + ສົ່ງເຄື່ອງ
+  var inst = isInstallJob(j); if (!inst && !/ສົ່ງເຄື່ອງ/.test(j.type || '')) return 0;
+  var n = 0; (S.orders || []).forEach(function (o) { if (o.jobId === j.id && (o.status === 'confirmed' || o.status === 'done')) n += lampQty(o.items); });
+  return (inst && j.points) || n || lampQty(j.equipment);
+}
+/* ===== ຜົນງານຂອງຊ່າງ ===== */
+var STATS = null; // ເປີດຈາກລິ້ງສ່ວນຕົວ ?me=..&k=..
+var ST_LBL = { ok: 'ປົກກະຕິ', late: 'ມາຊ້າ', abs: 'ຂາດ' };
+var ST_PARTS = [['sal', 'ເງິນເດືອນ', '#64748b'], ['fee', 'ຄ່າຕິດຕັ້ງ', '#2563eb'], ['att', 'ໂບນັດບໍ່ຂາດວຽກ', '#16a34a'], ['qua', 'ໂບນັດຄຸນນະພາບ', '#7c3aed'], ['tier', 'ໂບນັດເປົ້າທີມ', '#f0a500']];
+function statsChart(d, last) {
+  var max = 1, k; for (k in d.daily) max = Math.max(max, d.daily[k]);
+  var s = '<svg viewBox="0 0 390 130" style="width:100%;display:block" role="img" aria-label="ຈຳນວນດອກແຕ່ລະມື້"><line x1="0" y1="105" x2="390" y2="105" stroke="#94a3b8" stroke-width=".6"/>';
+  for (var i = 1; i <= last; i++) {
+    var x = (i - 1) * 12.5 + 2, v = d.daily[i] || 0, h = v / max * 85;
+    if (v) s += '<rect x="' + x + '" y="' + (105 - h) + '" width="9" height="' + h + '" rx="3" fill="#2563eb"/><text x="' + (x + 4.5) + '" y="' + (101 - h) + '" text-anchor="middle" font-size="10" fill="currentColor">' + v + '</text>';
+    if (i === 1 || i % 5 === 0) s += '<text x="' + (x + 4.5) + '" y="119" text-anchor="middle" font-size="10" fill="currentColor">' + i + '</text>';
+  }
+  return s + '</svg>';
+}
+function statsHtml(d) {
+  var y = Number(d.m.slice(0, 4)), mo = Number(d.m.slice(5)), last = new Date(y, mo, 0).getDate();
+  var nx = payNextTier(d.team), scale = Math.max(80, d.team);
+  var h = '<div style="background:#0d1b3e;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px"><div style="color:#b8c2dc;font-size:13px">ສະບາຍດີ ' + esc(d.name) + ' · ເດືອນ ' + mo + '/' + y + '</div>' +
+    '<div>' + (d.paid ? 'ຈ່າຍແລ້ວ ' + esc(d.paid.date) : 'ເງິນທີ່ຄາດວ່າຈະໄດ້ເດືອນນີ້') + '</div><div style="font-size:32px;font-weight:800;color:#f0a500">' + money(d.paid ? d.paid.amount : d.total) + ' ກີບ</div>' +
+    '<div style="color:#b8c2dc;font-size:12.5px">🟢 ອັບເດດ ' + esc(d.updated) + ' · ຈ່າຍຈິງຫຼັງສິ້ນເດືອນ</div></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ+ສົ່ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
+    '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">ລວມດອກສົ່ງເຄື່ອງ</div></div></div>';
+  h += '<div class="card"><h3>🎯 ເປົ້າທີມ</h3><div style="position:relative;height:18px;background:rgba(148,163,184,.3);border-radius:10px;margin:24px 0"><div style="height:100%;width:' + Math.min(100, d.team / scale * 100) + '%;background:#f0a500;border-radius:10px"></div>' +
+    [[40, '200,000'], [55, '500,000'], [70, '900,000']].map(function (t) { return '<div style="position:absolute;left:' + t[0] / scale * 100 + '%;top:-4px;bottom:-4px;width:2px;background:currentColor"><span style="position:absolute;top:-19px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap">' + t[0] + (d.team >= t[0] ? ' ✅' : '') + '</span><span style="position:absolute;top:27px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap">' + t[1] + '</span></div>'; }).join('') +
+    '</div><div style="text-align:center;font-weight:700">' + (nx ? '💪 ອີກ ' + (nx[0] - d.team) + ' ດອກ ໄດ້ໂບນັດ ' + money(nx[1]) + ' ກີບ' : '🏆 ຮອດເປົ້າສູງສຸດແລ້ວ!') + '</div></div>';
+  h += '<div class="card"><h3>💰 ເງິນຂອງຂ້ອຍ ມາຈາກໃສ</h3><div style="display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px">' + ST_PARTS.map(function (p) { return d[p[0]] ? '<div style="background:' + p[2] + ';flex:' + d[p[0]] + '"></div>' : ''; }).join('') + '</div>' +
+    ST_PARTS.map(function (p) {
+      var note = '';
+      if (p[0] === 'att') note = d.att ? ' <small style="color:#16a34a">✓ ຍັງຮັກສາໄດ້</small>' : ' <small style="color:#dc2626">✕ ເສຍແລ້ວເດືອນນີ້</small>';
+      if (p[0] === 'qua') note = d.noPhoto ? ' <small style="color:#dc2626">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ</small>' : d.rework ? ' <small style="color:#d97706">ກັບໄປແກ້ ' + d.rework + ' ຄັ້ງ</small>' : ' <small style="color:#16a34a">✓ ເຕັມ</small>';
+      if (p[0] === 'fee') note = ' <small class="muted">' + payPts(d.feePts) + ' ຈຸດ</small>';
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:' + p[2] + '"></i>' + p[1] + note + '</span><b>' + money(d[p[0]]) + '</b></div>';
+    }).join('') + '</div>';
+  h += '<div class="card"><h3>📊 ຕິດຕັ້ງ+ສົ່ງ ແຕ່ລະມື້ (ດອກ)</h3>' + statsChart(d, last) + '</div>';
+  var col = { ok: ['#dcfce7', '#166534', '✓'], late: ['#fef3c7', '#92400e', '⏰ ຊ້າ'], abs: ['#fee2e2', '#991b1b', '✕ ຂາດ'] };
+  h += '<div class="card"><h3>📅 ການມາວຽກ</h3><p style="margin-bottom:8px">✅ ປົກກະຕິ ' + d.c.ok + ' · ⏰ ຊ້າ ' + d.c.late + '/2 · ❌ ຂາດ ' + d.c.abs + '</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px">' +
+    ['ອາ', 'ຈ', 'ອ', 'ພ', 'ພຫ', 'ສຸ', 'ສ'].map(function (x) { return '<div class="muted" style="font-size:11px">' + x + '</div>'; }).join('');
+  for (var i = 0; i < new Date(y, mo - 1, 1).getDay(); i++) h += '<div></div>';
+  for (var n = 1; n <= last; n++) {
+    var a = d.days[n], c = a ? col[a.s] : null;
+    h += '<div style="border-radius:8px;padding:4px 0;min-height:40px;' + (c ? 'background:' + c[0] + ';color:' + c[1] : 'background:rgba(148,163,184,.15)') + '">' + n + (c ? '<div style="font-size:10px">' + c[2] + '</div>' : '') + '</div>';
+  }
+  h += '</div>' + Object.keys(d.days).filter(function (k) { return d.days[k].s !== 'ok'; }).map(function (k) {
+    var a = d.days[k];
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span>ວັນທີ ' + k + ' · <b>' + ST_LBL[a.s] + '</b> · ' + esc(a.why || 'ບໍ່ໄດ້ບອກເຫດຜົນ') + '</span><small style="white-space:nowrap;color:' + (a.ex ? '#16a34a' : '#dc2626') + '">' + (a.ex ? 'ມີເຫດຜົນ' : 'ບໍ່ມີເຫດຜົນ') + '</small></div>';
+  }).join('') + '</div>';
+  return h;
+}
+function statsLoad() {
+  call('api_myStats', STATS.tid, STATS.k, STATS.m).then(function (d) {
+    STATS.m = d.m;
+    $('app').innerHTML = '<div class="filters" style="margin:0 0 10px"><button class="fchip' + (d.m === today().slice(0, 7) ? ' on' : '') + '" onclick="STATS.m=\'\';statsLoad()">ເດືອນນີ້</button><button class="fchip" onclick="statsPrev()">‹ ເດືອນກ່ອນ</button></div>' + statsHtml(d);
+  }).catch(function (e) { if (!$('app').querySelector('svg')) $('app').innerHTML = '<div class="empty">⚠️ ' + esc(e.message || e) + '</div>'; });
+}
+function statsPrev() { var p = today().slice(0, 7).split('-'); STATS.m = ymd(new Date(Number(p[0]), Number(p[1]) - 2, 1)).slice(0, 7); statsLoad(); }
+function statsStart(tid, k) {
+  STATS = { tid: tid, k: k, m: '' };
+  ['tabs', 'fab', 'setChip', 'meChip'].forEach(function (id) { if ($(id)) $(id).style.display = 'none'; });
+  $('app').innerHTML = '<div class="who"><div class="spin" style="margin:30px auto 14px"></div><p>ກຳລັງໂຫຼດຜົນງານ...</p></div>';
+  statsLoad();
+  setInterval(function () { if (document.visibilityState === 'visible') statsLoad(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') statsLoad(); });
+}
+/* ----- ເຈົ້າຂອງ: ເບິ່ງໜ້າຊ່າງ · ແຊລິ້ງ · ບັນທຶກການມາວຽກ ----- */
+function statsSheet(title, body, first) {
+  UI.openId = null; UI.openNote = null; UI.openPO = null;
+  $('sheet').innerHTML = '<div class="shd"><b>' + title + '</b><button class="x" onclick="closeSheet()">✕</button></div><div class="sbody">' + body + '</div>';
+  if (first) { openSheet(); $('sheet').scrollTop = 0; }
+}
+function statsView(tid) {
+  busy(true);
+  call('api_myStats', tid, '', UI.payM).then(function (d) { busy(false); statsSheet('📊 ຜົນງານ ' + esc(d.name), statsHtml(d), true); }).catch(function (e) { busy(false); toast('⚠️ ' + e.message, true); });
+}
+function statsLink(tid, reset) {
+  busy(true);
+  call('api_statLink', tid, !!reset).then(function (r) {
+    busy(false);
+    var msg = 'ລິ້ງເບິ່ງຜົນງານ ແລະ ເງິນຂອງ ' + techName(tid) + ' (ສ່ວນຕົວ ຫ້າມສົ່ງຕໍ່)\n' + r.url;
+    var t = (S.techs || []).filter(function (x) { return x.id === tid; })[0] || {}, ph = String(t.phone || '').replace(/[^\d]/g, '').replace(/^856/, '').replace(/^0/, '');
+    statsSheet('🔗 ລິ້ງສ່ວນຕົວ ' + esc(techName(tid)), '<p style="word-break:break-all;font-size:13px">' + esc(r.url) + '</p><div class="btns"><a class="btn gold" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + (ph ? '856' + ph : '') + '?text=' + encodeURIComponent(msg)) + '">💬 ສົ່ງ WhatsApp</a></div>' +
+      '<button class="btn ghost full" style="margin-top:10px" onclick="statsLink(\'' + esc(tid) + '\',1)">🔄 ປ່ຽນລິ້ງໃໝ່ (ລິ້ງເກົ່າໃຊ້ບໍ່ໄດ້)</button>', true);
+  }).catch(function (e) { busy(false); toast('⚠️ ' + e.message, true); });
+}
+function attOpen(tid) {
+  busy(true);
+  call('api_myStats', tid, '', today().slice(0, 7)).then(function (d) { busy(false); UI.att = { tid: tid, date: today(), status: 'ok', reason: '', excused: true, d: d }; attFill(); attRender(true); }).catch(function (e) { busy(false); toast('⚠️ ' + e.message, true); });
+}
+function attFill() { // ເອົາຄ່າທີ່ເຄີຍບັນທຶກຂອງວັນນັ້ນມາສະແດງ
+  var q = UI.att, a = q.date.slice(0, 7) === q.d.m ? q.d.days[Number(q.date.slice(8))] : null;
+  q.status = a ? a.s : 'ok'; q.reason = a ? a.why : ''; q.excused = a && a.s !== 'ok' ? a.ex : true;
+}
+function attDate(v) {
+  var q = UI.att; if (!v) return; q.date = v;
+  if (v.slice(0, 7) === q.d.m) { attFill(); return attRender(); }
+  busy(true);
+  call('api_myStats', q.tid, '', v.slice(0, 7)).then(function (d) { busy(false); q.d = d; attFill(); attRender(); }).catch(function (e) { busy(false); toast('⚠️ ' + e.message, true); });
+}
+function attRender(first) {
+  var q = UI.att, d = q.d, chip = function (on, js, label) { return '<button class="fchip' + (on ? ' on' : '') + '" onclick="' + js + ';attRender()">' + label + '</button>'; };
+  var has = q.date.slice(0, 7) === d.m && d.days[Number(q.date.slice(8))];
+  var h = '<label class="f">ວັນທີ</label><input class="inp" type="date" min="' + PAY.from + '" value="' + esc(q.date) + '" onchange="attDate(this.value)">' +
+    '<label class="f">ການມາວຽກ' + (has ? ' (ບັນທຶກແລ້ວ)' : ' (ຍັງບໍ່ບັນທຶກ)') + '</label><div class="filters" style="margin:0">' +
+    chip(q.status === 'ok', 'UI.att.status=\'ok\'', '✅ ປົກກະຕິ') + chip(q.status === 'late', 'UI.att.status=\'late\'', '⏰ ມາຊ້າ') + chip(q.status === 'abs', 'UI.att.status=\'abs\'', '❌ ຂາດ') + '</div>';
+  if (q.status !== 'ok') h += '<label class="f">ຍ້ອນຫຍັງ</label><input class="inp" value="' + esc(q.reason) + '" placeholder="ເຊັ່ນ ເຈັບປ່ວຍ, ທຸລະຄອບຄົວ" oninput="UI.att.reason=this.value">' +
+    '<label class="f">ມີເຫດຜົນບໍ່</label><div class="filters" style="margin:0">' + chip(q.excused, 'UI.att.excused=true', 'ມີເຫດຜົນ / ແຈ້ງແລ້ວ') + chip(!q.excused, 'UI.att.excused=false', 'ບໍ່ມີເຫດຜົນ') + '</div>';
+  h += '<div class="btns">' + (has ? '<button class="btn ghost" onclick="attSave(\'none\')">🗑 ລຶບມື້ນີ້</button>' : '') + '<button class="btn gold" onclick="attSave()">💾 ບັນທຶກ</button></div>';
+  h += '<div class="card" style="margin-top:12px"><b>🛠 ກັບໄປແກ້ ຍ້ອນຕິດຕັ້ງຜິດ (ເດືອນ ' + d.m.slice(5) + ')</b><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn ghost" onclick="attRework(-1)">−</button><b style="flex:1;text-align:center">' + d.rework + ' ຄັ້ງ</b><button class="btn ghost" onclick="attRework(1)">＋</button></div></div>';
+  h += '<p class="muted" style="font-size:13px">ເດືອນນີ້: ປົກກະຕິ ' + d.c.ok + ' · ຊ້າ ' + d.c.late + ' · ຂາດ ' + d.c.abs + ' (ບໍ່ມີເຫດຜົນ ' + d.bad + ')</p>';
+  statsSheet('📝 ມາວຽກ · ' + esc(d.name), h, first);
+}
+function attSend(body) {
+  busy(true);
+  return call('api_saveAttend', body).then(function (d) { busy(false); UI.att.d = d; toast('ບັນທຶກແລ້ວ ✓'); attFill(); attRender(); }).catch(function (e) { busy(false); toast('⚠️ ' + e.message, true); });
+}
+function attSave(st) { var q = UI.att; attSend({ tid: q.tid, date: q.date, status: st || q.status, reason: q.reason, excused: q.excused }); }
+function attRework(n) { var q = UI.att; attSend({ tid: q.tid, date: q.date, status: 'rework', count: Math.max(0, q.d.rework + n) }); }
 function payMonth(m) {
   var jobs = (S.jobs || []).filter(function (j) { return j.status === 'done' && j.date && j.date >= PAY.from && j.date.slice(0, 7) === m; });
   var per = {}, team = 0, noPts = [];
@@ -2255,9 +2383,9 @@ function payMonth(m) {
   jobs.forEach(function (j) {
     var crew = payCrew(j); if (!crew.length) return;
     if (isInstallJob(j) && !j.points) noPts.push(j);
-    team += j.points || 0;
+    team += jobLamps(j);
     crew.forEach(function (id) {
-      var x = per[id]; x.pts += (j.points || 0) / crew.length;
+      var x = per[id]; if (isInstallJob(j)) x.pts += (j.points || 0) / crew.length;
       if (j.points) x.jobs.push({ j: j, n: crew.length });
       if (isInstallJob(j) && !((j.photosBefore || []).length && (j.photosAfter || []).length)) x.noPhoto++;
     });
@@ -2275,20 +2403,21 @@ function laborCard() {
   var d = payMonth(m), nx = payNextTier(d.team);
   var h = '<div class="card" id="lbCard"><h3>💵 ເງິນເດືອນຊ່າງ ' + m.slice(5) + '/' + m.slice(0, 4) + '</h3>';
   if (ms.length > 1) h += '<div class="filters" style="margin:0 0 8px">' + ms.map(function (x, i) { return '<button class="fchip' + (m === x ? ' on' : '') + '" onclick="UI.payM=\'' + x + '\';render()">' + (i ? 'ເດືອນກ່ອນ' : 'ເດືອນນີ້') + '</button>'; }).join('') + '</div>';
-  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ຈຸດທີມ <b>' + d.team + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.team)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.team) + ' ຈຸດ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
+  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ທີມຕິດຕັ້ງ+ສົ່ງ (ດອກ) <b>' + d.team + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.team)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.team) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
   payTechs().forEach(function (t) {
     var x = d.per[t.id], base = PAY.sal + x.com + x.team;
     h += '<div class="card" style="padding:9px 12px;margin:8px 0 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">👷 ' + esc(t.name) + '</b><b>' + money(x.paid ? x.paid.amount : base) + '</b></div>' +
       '<div class="muted" style="font-size:12.5px">ເງິນເດືອນ ' + money(PAY.sal) + ' + ຄ່າຈຸດ ' + payPts(x.pts) + ' ຈຸດ = ' + money(x.com) + ' + ເປົ້າທີມ ' + money(x.team) + '</div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
       (x.paid ? '<span class="badge" style="background:#d1fadf;color:#067647">✓ ຈ່າຍແລ້ວ ' + esc(x.paid.date) + '</span>' : '<button class="btn gold" style="padding:6px 12px" onclick="payOpen(\'' + esc(t.id) + '\')">💸 ຈ່າຍເງິນເດືອນ</button>') +
-      '<button class="btn ghost" style="padding:6px 12px" onclick="payDetail(\'' + esc(t.id) + '\')">ເບິ່ງວຽກ ›</button></div></div>';
+      '<button class="btn ghost" style="padding:6px 12px" onclick="payDetail(\'' + esc(t.id) + '\')">ເບິ່ງວຽກ ›</button>' +
+      '<button class="btn ghost" style="padding:6px 12px" onclick="attOpen(\'' + esc(t.id) + '\')">📝 ມາວຽກ</button><button class="btn ghost" style="padding:6px 12px" onclick="statsView(\'' + esc(t.id) + '\')">📊 ຜົນງານ</button><button class="btn ghost" style="padding:6px 12px" onclick="statsLink(\'' + esc(t.id) + '\')">🔗 ລິ້ງ</button></div></div>';
   });
   if (d.noPts.length) h += '<p style="color:#a15c00;font-size:13px;margin-top:8px">⚠️ ວຽກຕິດຕັ້ງສຳເລັດແລ້ວ ຍັງບໍ່ໃສ່ຈຸດ ' + d.noPts.length + ' ວຽກ: ' + d.noPts.map(function (j) { return '<a href="javascript:void 0" onclick="openForm(\'' + esc(j.id) + '\')">' + esc(j.customer) + '</a>'; }).join(', ') + '</p>';
   var old = laborLedger().reduce(function (a, x) { return a + x.due; }, 0);
   if (old > 0) h += '<p style="font-size:13px;margin-top:8px">📌 ຄ່າແຮງລາຍວັນເກົ່າ (ກ່ອນ 12/2026) ຄ້າງ <b>' + money(old) + '</b> <button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="laborPaySheet()">ຈ່າຍ</button></p>';
   h += '<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="laborHistory()">📜 ປະຫວັດການຈ່າຍ + ຫຼັກຖານ</button></div>';
-  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ເປົ້າທີມ 40/55/70 ຈຸດ = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ)</p></div>';
+  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ເປົ້າທີມ 40/55/70 ດອກ (ຕິດຕັ້ງ+ສົ່ງ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ)</p></div>';
   return h;
 }
 function payDetail(tid) {
@@ -2302,6 +2431,10 @@ function payOpen(tid) {
   var x = payMonth(UI.payM).per[tid];
   UI.pay = { tid: tid, m: UI.payM, late: 0, absent: 0, rework: 0, photo: x.noPhoto === 0, proof: [], method: 'ໂອນ', date: today() };
   payRender(true);
+  call('api_myStats', tid, '', UI.payM).then(function (d) {
+    var q = UI.pay; if (!q || q.tid !== tid || q.m !== d.m) return;
+    q.late = d.c.late; q.absent = d.bad; q.rework = d.rework; if ($('paySumBox')) payRender();
+  }).catch(function () { toast('⚠️ ດຶງການມາວຽກບໍ່ໄດ້ — ກວດຕົວເລກຊ້າ/ຂາດເອງ', true); });
 }
 function paySum() {
   var q = UI.pay, x = payMonth(q.m).per[q.tid];
@@ -4712,6 +4845,9 @@ var MOCK = (function () {
     api_stockAdjust: function (c, vid, q, note) { need(c); if (!(vid in stockAppMap())) throw new Error('ສິນຄ້ານີ້ຍັງບໍ່ໄດ້ຕັ້ງຍອດເປີດ'); mvAdd(vid, Math.round(q), 'adjust', '', note, c); return all(c); },
     api_getMoves: function (c, vid) { need(c); ordInit(); return JSON.stringify({ moves: db.moves.filter(function (m) { return m.vid === vid; }).slice(-80).reverse() }); },
     api_addExpense: function (c, id, e) { need(c); var j = find(id); j.expenses = (j.expenses || []).concat([{ id: 'e' + Date.now().toString(36), cat: e.cat, name: e.name, amount: e.amount, date: e.date }]); log(id, c, 'pay', '💸 ລາຍຈ່າຍ: ' + e.name); return all(c); },
+    api_myStats: function (c, tid, k, m) { return { tid: tid, name: 'ຊ່າງ ໂອ', m: m || today().slice(0, 7), team: 44, mine: 22, feePts: 12, sal: 4500000, fee: 600000, att: 200000, qua: 200000, tier: 200000, total: 5700000, sold: 51, daily: { 1: 6, 3: 17, 5: 2 }, days: { 1: { s: 'ok', why: '', ex: false }, 2: { s: 'late', why: 'ລົດເສຍ', ex: true } }, c: { ok: 1, late: 1, abs: 0 }, bad: 0, rework: 1, noPhoto: 0, paid: null, updated: today() }; },
+    api_statLink: function (c, tid) { need(c); return { url: 'https://example.test/?me=' + tid + '&k=demo' }; },
+    api_saveAttend: function (c, d) { need(c); return MOCK.api_myStats(c, d.tid, '', d.date.slice(0, 7)); },
     api_saveLaborPay: function (c, d) { need(c); db.laborPays = db.laborPays || []; db.laborPays.push({ id: 'LP' + Date.now().toString(36), tid: d.tid, date: d.date, amount: d.amount, days: d.days, method: d.method, note: d.note || '', proof: d.proof || [], createdAt: nowF(), by: 'ເຈົ້າຂອງ' }); return all(c); },
     api_delLaborPay: function (c, id) { need(c); db.laborPays = (db.laborPays || []).filter(function (p) { return p.id !== id; }); return all(c); },
     api_delExpense: function (c, id, eid) { need(c); var j = find(id); j.expenses = (j.expenses || []).filter(function (e) { return e.id !== eid; }); return all(c); },
@@ -4785,6 +4921,7 @@ function deepLink(cb) {
   }
 }
 deepLink(function (p) {
+  if (p.me && p.k) return statsStart(p.me, p.k);
   if (p.job && p.k) LINK = { job: p.job, k: p.k };
   // ບໍ່ມີລິ້ງ ແລະ ບໍ່ແມ່ນເຈົ້າຂອງ → ຂຶ້ນ 🔒 ທັນທີ ບໍ່ຕ້ອງລໍເຊີບເວີ
   if (!LINK && !isOwnerMe()) { UI.loaded = true; render(); return; }
@@ -4798,7 +4935,7 @@ deepLink(function (p) {
 setInterval(function () {
   // ບໍ່ດຶງ ຕອນກຳລັງພິມ / ຢູ່ໜ້າຕັ້ງຄ່າ — ກັນຂໍ້ຄວາມທີ່ພິມຄ້າງຫາຍ
   var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-  if (document.visibilityState === 'visible' && UI.loaded && !INFLIGHT && !typing && UI.view !== 'settings' && (LINK ? ME : isOwnerMe()) && !$('loading').classList.contains('on') && !$('sheet').classList.contains('on')) {
+  if (!STATS && document.visibilityState === 'visible' && UI.loaded && !INFLIGHT && !typing && UI.view !== 'settings' && (LINK ? ME : isOwnerMe()) && !$('loading').classList.contains('on') && !$('sheet').classList.contains('on')) {
     call('api_getAll').then(apply).catch(function () {});
   }
 }, 60000);
