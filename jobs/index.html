@@ -3396,11 +3396,12 @@ function renderPODetail() {
     '<span>ຄ້າງຈ່າຍ</span><b class="num" style="color:' + (k.due ? '#dc2626' : '#12a150') + '">' + money(k.due) + '</b></div>' +
     (p.status !== 'cancelled' ? '<button class="btn ghost full" style="margin-top:10px" onclick="payPO(\'' + esc(p.id) + '\')">💵 ບັນທຶກການຈ່າຍເງິນ</button>' : '') +
     (p.note ? '<p class="muted" style="margin-top:8px;white-space:pre-wrap">📝 ' + esc(p.note) + '</p>' : '') + '</div>';
+  h += poPayCard(p);
   // ສະຖານະ
   if (!locked) {
     h += '<div class="card"><h3>📌 ສະຖານະ</h3><div class="stgrid">' + ['draft', 'sent', 'cancelled'].map(function (x) {
       return '<button class="stbtn' + (p.status === x ? ' on' : '') + '" style="background:' + POST[x].bg + ';color:' + POST[x].c + '" onclick="setPOStatus(\'' + esc(p.id) + '\',\'' + x + '\')">' + POST[x].l + '</button>';
-    }).join('') + '</div>' + (p.status !== 'cancelled' ? '<button class="btn full" style="margin-top:10px;background:#12a150;color:#fff" onclick="receivePO(\'' + esc(p.id) + '\')">✅ ໄດ້ຮັບເຄື່ອງແລ້ວ → ລົງສະຕັອກ Pancake</button>' : '') + '</div>';
+    }).join('') + '</div>' + (p.status !== 'cancelled' && p.items.some(function (it) { return it.vid; }) ? '<button class="btn full" style="margin-top:10px;background:#12a150;color:#fff" onclick="receivePO(\'' + esc(p.id) + '\')">✅ ໄດ້ຮັບເຄື່ອງແລ້ວ → ລົງສະຕັອກ Pancake</button>' : '') + '</div>';
   }
   // ໄຟລ໌ບິນ
   h += '<div class="card"><h3>🧾 ບິນ / ໄຟລ໌ແນບ (' + p.files.length + ')</h3><div class="photos">' + p.files.map(function (f) {
@@ -3415,6 +3416,15 @@ function renderPODetail() {
     return '<div class="it"><small>' + esc(l.time) + ' · ' + esc(l.who) + '</small>' + esc(l.detail) + '</div>';
   }).join('') : '<div class="muted">ຍັງບໍ່ມີ</div>') + '</div></div></div>';
   $('sheet').innerHTML = h;
+}
+// 💵 ປະຫວັດຈ່າຍແຕ່ລະເທື່ອ (ຈາກແທັບ Payments ຂອງເຊີບເວີ)
+function poPayCard(p) {
+  var rows = (S.poPays || []).filter(function (x) { return x.ref === p.id; }).sort(function (a, b) { return String(a.time || a.date).localeCompare(String(b.time || b.date)); });
+  var known = rows.reduce(function (a, x) { return a + x.amount; }, 0), rest = Math.round((p.paid || 0) - known), sum = rest;
+  var line = function (label, amt, cum) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span>' + label + '<div class="muted" style="font-size:12px">ຈ່າຍສະສົມ ' + money(cum) + '</div></span><b class="num" style="white-space:nowrap;color:' + (amt < 0 ? '#dc2626' : '#12a150') + '">' + (amt < 0 ? '−' : '') + money(Math.abs(amt)) + '</b></div>'; };
+  var h = rest ? line('ບໍ່ມີວັນທີບັນທຶກ', rest, rest) : '';
+  rows.forEach(function (x, i) { sum += x.amount; h += line('ເທື່ອທີ ' + (i + 1) + ' · ' + esc(x.time || x.date) + (x.amount < 0 ? ' · ແກ້ຍອດລົງ' : ''), x.amount, sum); });
+  return '<div class="card"><h3>💵 ປະຫວັດການຈ່າຍເງິນ (' + rows.length + ' ເທື່ອ)</h3>' + (h || '<div class="muted">ຍັງບໍ່ໄດ້ຈ່າຍ</div>') + '</div>';
 }
 function poText(p) {
   var s = supById(p.supplierId) || {}, k = poCalc(p), pr = !UI.pdfNoPrice;
@@ -3503,6 +3513,7 @@ function openPOForm(id, addVid, copyId) {
   h += '<label class="f">ວັນທີສັ່ງ</label><input class="inp" type="date" id="poDate" value="' + esc(d.date) + '" onchange="UI.poDraft.date=this.value">';
   h += '<label class="f">ເພີ່ມສິນຄ້າ (ຄົ້ນຫາຈາກ Pancake)</label><input class="inp" id="poSearch" placeholder="🔎 ພິມຊື່ ຫຼື ລະຫັດ ເຊັ່ນ 600w, ຕັ່ງ, solaro" oninput="poSearch(this.value)">' +
     '<div id="poResults" style="max-height:240px;overflow-y:auto;margin-top:4px"></div>';
+  h += '<button class="btn ghost full" style="margin-top:6px" onclick="poAddFree()">＋ ລາຍການພິມເອງ (ສ່ວນຕ່າງ / ຄ່າອື່ນໆ · ບໍ່ເຂົ້າສະຕັອກ)</button>';
   h += '<div id="poItems" style="margin-top:10px"></div>';
   h += '<div class="row"><div><label class="f">ສ່ວນຫຼຸດ (ກີບ)</label><input class="inp" inputmode="numeric" value="' + (d.discount ? money(d.discount) : '') + '" oninput="fmtNum(this);UI.poDraft.discount=Number(this.value.replace(/[^\\d]/g,\'\'))||0;poTotals()"></div>' +
     '<div><label class="f">ຄ່າຂົນສົ່ງ (ກີບ)</label><input class="inp" inputmode="numeric" value="' + (d.shipFee ? money(d.shipFee) : '') + '" oninput="fmtNum(this);UI.poDraft.shipFee=Number(this.value.replace(/[^\\d]/g,\'\'))||0;poTotals()"></div></div>';
@@ -3547,11 +3558,12 @@ function poAdd(vid, silent) {
   if (silent) return;
   poRenderItems(); poSearch($('poSearch').value); toast('ເພີ່ມ ' + prodLabel(p));
 }
+function poAddFree() { UI.poDraft.items.push({ vid: '', name: '', variant: '', sku: '', qty: 1, price: 0 }); poRenderItems(); }
 function poRenderItems() {
   var d = UI.poDraft;
   $('poItems').innerHTML = d.items.length ? '<div class="card" style="padding:8px 10px"><h3>ລາຍການທີ່ສັ່ງ (' + d.items.length + ')</h3>' + d.items.map(function (it, i) {
     var p = prodByVid(it.vid);
-    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:6px"><b style="flex:1">' + esc(it.name) + (it.variant ? ' — ' + esc(it.variant) : '') + '</b>' +
+    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:6px">' + (it.vid ? '<b style="flex:1">' + esc(it.name) + (it.variant ? ' — ' + esc(it.variant) : '') + '</b>' : '<input class="inp" style="flex:1" placeholder="ຊື່ລາຍການ ເຊັ່ນ ສ່ວນຕ່າງປ່ຽນລຸ້ນ (ອ້າງອີງ PO...)" value="' + esc(it.name) + '" oninput="UI.poDraft.items[' + i + '].name=this.value">') +
       '<button class="btn ghost" style="padding:2px 9px;flex:none" onclick="UI.poDraft.items.splice(' + i + ',1);poRenderItems();poSearch($(\'poSearch\').value)">✕</button></div>' +
       (p ? '<div class="muted" style="font-size:12px">ສະຕັອກ ' + p.stock + ' · ທຶນ Pancake ' + money(p.cost) + '</div>' : '') +
       '<div class="row" style="margin-top:6px;align-items:center"><div style="display:flex;align-items:center;gap:4px;flex:none">' +
@@ -3574,6 +3586,7 @@ function savePO() {
   d.supplierId = $('poSup').value; d.date = $('poDate').value; d.note = $('poNote').value.trim();
   if (!d.supplierId) return toast('ກະລຸນາເລືອກຜູ້ສະໜອງ', true);
   if (!d.items.length) return toast('ກະລຸນາເລືອກສິນຄ້າ', true);
+  if (d.items.some(function (it) { return !String(it.name || '').trim(); })) return toast('ໃສ່ຊື່ລາຍການທີ່ພິມເອງກ່ອນ', true);
   if (d.items.some(function (it) { return !it.qty; })) return toast('ມີລາຍການທີ່ຈຳນວນເປັນ 0', true);
   var before = (S.pos || []).map(function (x) { return x.id; });
   act('api_savePO', d).then(function (r) {
@@ -4915,7 +4928,7 @@ var MOCK = (function () {
       p.items = JSON.parse(JSON.stringify(d.items)); p.updatedAt = nowF(); if (isNew) db.pos.push(p);
       log(p.id, c, isNew ? 'create' : 'edit', isNew ? 'ສ້າງໃບສັ່ງເຄື່ອງ' : 'ແກ້ໄຂໃບສັ່ງເຄື່ອງ'); return all(c);
     },
-    api_payPO: function (c, id, v) { need(c); var p = findPO(id); p.paid = v; log(id, c, 'pay', 'ຈ່າຍຜູ້ສະໜອງແລ້ວລວມ ' + money(v) + ' ກີບ'); return all(c); },
+    api_payPO: function (c, id, v) { need(c); var p = findPO(id); (db.poPays = db.poPays || []).push({ ref: id, time: nowF(), date: today(), amount: v - (p.paid || 0) }); p.paid = v; log(id, c, 'pay', 'ຈ່າຍຜູ້ສະໜອງແລ້ວລວມ ' + money(v) + ' ກີບ'); return all(c); },
     api_setPOStatus: function (c, id, s) {
       need(c); var p = findPO(id), o = p.status;
       if (o === 'received') throw new Error('ໃບນີ້ລົງ Pancake ແລ້ວ');
