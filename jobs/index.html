@@ -2468,7 +2468,7 @@ function statsHtml(d) {
   var y = Number(d.m.slice(0, 4)), mo = Number(d.m.slice(5)), list = cycDays(d.m);
   var nx = payNextTier(d.sold), scale = Math.max(80, d.sold);
   var h = '<div style="background:#0d1b3e;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px"><div style="color:#b8c2dc;font-size:13px">ສະບາຍດີ ' + esc(d.name) + ' · ຮອບ ' + cycLabel(d.m) + '/' + y + '</div>' +
-    '<div>' + (d.paid ? 'ຈ່າຍແລ້ວ ' + esc(d.paid.date) : 'ເງິນທີ່ຄາດວ່າຈະໄດ້ເດືອນນີ້') + '</div><div style="font-size:32px;font-weight:800;color:#f0a500">' + money(d.paid ? d.paid.amount : d.total) + ' ກີບ</div>' +
+    '<div>' + (d.paid ? 'ຈ່າຍແລ້ວ ' + esc(d.paid.date) : 'ເງິນທີ່ຄາດວ່າຈະໄດ້ເດືອນນີ້') + '</div><div style="font-size:32px;font-weight:800;color:#f0a500">' + money(d.paid ? d.paid.amount : d.total - (d.adv || 0)) + ' ກີບ</div>' +
     '<div style="color:#b8c2dc;font-size:12.5px">🟢 ອັບເດດ ' + esc(d.updated) + ' · ຈ່າຍວັນທີ 28</div></div>';
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
     '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">🎯 ບິນສຳເລັດ ນັບເປັນເປົ້າ</div></div>' +
@@ -2485,6 +2485,7 @@ function statsHtml(d) {
       if (p[0] === 'xpay') note = ' <small class="muted">ໂອທີ ' + (d.ot || 0) + ' ມື້ · ເຄິ່ງມື້ ' + (d.offH || 0) + ' · ເຕັມມື້ ' + (d.offF || 0) + '</small>';
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:' + p[2] + '"></i>' + p[1] + note + '</span><b>' + money(d[p[0]] || 0) + '</b></div>';
     }).join('') + '</div>';
+  if (d.adv) h += '<div class="card"><h3>💵 ເບີກລ່ວງໜ້າແລ້ວ</h3>' + d.advs.map(function (v) { return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span>' + esc(v.date) + '</span><b style="color:#dc2626">−' + money(v.amount) + '</b></div>'; }).join('') + '<div style="display:flex;justify-content:space-between;padding-top:7px"><b>ເຫຼືອຮັບ (ປະມານ)</b><b>' + money(d.total - d.adv) + '</b></div></div>';
   h += '<div class="card"><h3>📊 ຕິດຕັ້ງແຕ່ລະມື້ (ດອກ)</h3>' + statsChart(d) + '</div>';
   var col = { ok: ['#dcfce7', '#166534', '✓'], late: ['#fef3c7', '#92400e', '⏰ ຊ້າ'], abs: ['#fee2e2', '#991b1b', '✕ ຂາດ'] };
   h += '<div class="card"><h3>📅 ການມາວຽກ</h3><p style="margin-bottom:8px">✅ ປົກກະຕິ ' + d.c.ok + ' · ⏰ ຊ້າ ' + d.c.late + '/2 · ❌ ຂາດ ' + d.c.abs + '</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px">' +
@@ -2616,6 +2617,50 @@ function payMonth(m) {
   return { per: per, team: team, sold: sold, noPts: noPts, tag: tag };
 }
 function payPts(n) { return String(Math.round(n * 10) / 10); }
+/* ---------- 💵 ຊ່າງເບີກເງິນລ່ວງໜ້າ (ຫັກຈາກເງິນເດືອນຮອບທີ່ເລືອກ) ---------- */
+function advTag(m) { return '[ເບີກລ່ວງໜ້າ ' + m + ']'; }
+function advList(tid, m) { return (S.laborPays || []).filter(function (p) { return p.tid === tid && String(p.note || '').indexOf(advTag(m)) === 0; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }); }
+function advSum(tid, m) { return advList(tid, m).reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0); }
+function salPaid(tid, m) { return (S.laborPays || []).some(function (p) { return p.tid === tid && String(p.note || '').indexOf('[ເງິນເດືອນ ' + m + ']') === 0; }); }
+function cycNext(m) { var y = Number(m.slice(0, 4)), mo = Number(m.slice(5)); return mo === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mo + 1)).slice(-2); }
+function advCycles(tid) { // ຮອບທີ່ຍັງບໍ່ຈ່າຍເງິນເດືອນ
+  var c = cyc(today()), l = [cycPrev(c), c, cycNext(c)];
+  return l.filter(function (m) { return m >= PAY.from.slice(0, 7) && !salPaid(tid, m); });
+}
+function advOpen(tid) {
+  var ms = advCycles(tid), c = cyc(today());
+  UI.adv = { tid: tid, m: ms.indexOf(c) >= 0 ? c : ms[ms.length - 1], amount: '', why: '', proof: [], method: 'ໂອນ', date: today() };
+  advRender(true);
+}
+function advRender(first) {
+  var q = UI.adv, keep = first ? 0 : $('sheet').scrollTop, list = advList(q.tid, q.m);
+  var h = '<div class="shd"><b>💵 ເບີກເງິນລ່ວງໜ້າ · ' + esc(techName(q.tid)) + '</b><button class="x" onclick="closeSheet()">✕</button></div><div class="sbody">';
+  h += '<label class="f">ຈຳນວນເງິນທີ່ເບີກ (ກີບ)</label><input class="inp" inputmode="numeric" value="' + esc(q.amount) + '" oninput="fmtNum(this);UI.adv.amount=this.value">';
+  h += '<label class="f">ຫັກຈາກເງິນເດືອນຮອບ</label><select class="inp" onchange="UI.adv.m=this.value;advRender()">' + advCycles(q.tid).map(function (m) { return '<option value="' + m + '"' + (q.m === m ? ' selected' : '') + '>' + m.slice(5) + '/' + m.slice(0, 4) + ' (' + cycLabel(m) + ')</option>'; }).join('') + '</select>';
+  h += '<div class="row"><div><label class="f">ວັນທີ່ໃຫ້ເງິນ</label><input class="inp" type="date" value="' + esc(q.date) + '" onchange="UI.adv.date=this.value"></div><div><label class="f">ວິທີຈ່າຍ</label><select class="inp" onchange="UI.adv.method=this.value">' + ['ໂອນ', 'ເງິນສົດ'].map(function (v) { return '<option' + (q.method === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div></div>';
+  h += '<label class="f">ເຫດຜົນ / ໝາຍເຫດ</label><input class="inp" value="' + esc(q.why) + '" oninput="UI.adv.why=this.value">';
+  h += '<label class="f">📎 ຫຼັກຖານ (ສະລິບ / ໃບເຊັນຮັບເງິນ)</label><div style="display:flex;gap:8px;flex-wrap:wrap">' + q.proof.map(function (src) { return '<img src="' + src + '" style="width:76px;height:76px;object-fit:cover;border-radius:12px">'; }).join('') +
+    '<label style="width:76px;height:76px;border:2px dashed var(--line2);border-radius:12px;display:grid;place-items:center;font-size:30px;color:var(--muted);cursor:pointer">＋<input type="file" accept="image/*" multiple style="display:none" onchange="advProofAdd(this)"></label></div>';
+  h += '<div class="btns"><button class="btn ghost" onclick="closeSheet()">ຍົກເລີກ</button><button class="btn gold" onclick="advSave()">✅ ບັນທຶກການເບີກ</button></div>';
+  h += '<div class="sec" style="margin-top:12px">ເບີກແລ້ວໃນຮອບນີ້ · ' + money(advSum(q.tid, q.m)) + ' ກີບ</div>' + (list.length ? list.map(lbPayRow).join('') : '<div class="muted">ຍັງບໍ່ເຄີຍເບີກ</div>') + '</div>';
+  UI.lbSheet = 'adv'; UI.openId = null; UI.openNote = null; UI.openPO = null;
+  $('sheet').innerHTML = h; if (first) openSheet(); $('sheet').scrollTop = keep;
+}
+function advProofAdd(inp) {
+  var files = Array.prototype.slice.call(inp.files || []); if (!files.length) return;
+  var q = UI.adv;
+  Promise.all(files.map(function (f) { return lbCompress(f); })).then(function (arr) { q.proof = q.proof.concat(arr).slice(0, 6); advRender(); }).catch(function (e) { toast('⚠️ ' + (e.message || e), true); });
+}
+function advSave() {
+  var q = UI.adv, amt = Number(String(q.amount).replace(/[^\d]/g, '')) || 0;
+  if (!amt) return toast('ໃສ່ຈຳນວນເງິນກ່ອນ', true);
+  var total = advSum(q.tid, q.m) + amt;
+  ask({ title: '💵 ບັນທຶກການເບີກລ່ວງໜ້າ?', msg: techName(q.tid) + ' · ' + money(amt) + ' ກີບ\nຫັກຮອບ ' + q.m.slice(5) + '/' + q.m.slice(0, 4) + ' (ເບີກລວມ ' + money(total) + ')' + (total > PAY.sal ? '\n⚠️ ເບີກລວມຫຼາຍກວ່າເງິນເດືອນ ' + money(PAY.sal) : '') + (q.proof.length ? '' : '\n⚠️ ຍັງບໍ່ໄດ້ແນບຫຼັກຖານ'), ok: 'ບັນທຶກ' }).then(function (y) {
+    if (!y) return;
+    var note = advTag(q.m) + (q.why.trim() ? ' ' + q.why.trim() : '');
+    act('api_saveLaborPay', { tid: q.tid, date: q.date || today(), method: q.method, note: note, amount: amt, days: [{ d: q.m + '-01', a: amt }], proof: q.proof }).then(function () { toast('ບັນທຶກການເບີກແລ້ວ ✓'); closeSheet(); render(); });
+  });
+}
 function laborCard() {
   var ms = payMonths(), m = ms.indexOf(UI.payM) >= 0 ? UI.payM : ((Number(today().slice(8)) >= 28 && ms[1]) || ms[0] || PAY.from.slice(0, 7)); UI.payM = m; /* ວັນຈ່າຍ (28+) ເປີດຮອບທີ່ຫາກໍປິດ */
   var d = payMonth(m), nx = payNextTier(d.sold);
@@ -2623,11 +2668,13 @@ function laborCard() {
   if (ms.length > 1) h += '<div class="filters" style="margin:0 0 8px">' + ms.map(function (x, i) { return '<button class="fchip' + (m === x ? ' on' : '') + '" onclick="UI.payM=\'' + x + '\';render()">' + (i ? 'ຮອບກ່ອນ' : 'ຮອບນີ້') + '</button>'; }).join('') + '</div>';
   h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ຮ້ານຂາຍໄດ້ · ບິນສຳເລັດ (ດອກ) <b>' + d.sold + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.sold)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.sold) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
   payTechs().forEach(function (t) {
-    var x = d.per[t.id], base = PAY.sal + x.com + x.team;
+    var x = d.per[t.id], adv = advSum(t.id, m), base = PAY.sal + x.com + x.team - (x.paid ? 0 : adv);
     h += '<div class="card" style="padding:9px 12px;margin:8px 0 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">👷 ' + esc(t.name) + '</b><b>' + money(x.paid ? x.paid.amount : base) + '</b></div>' +
       '<div class="muted" style="font-size:12.5px">ເງິນເດືອນ ' + money(PAY.sal) + ' + ຄ່າຈຸດ ' + payPts(x.pts) + ' ຈຸດ' + (x.small ? ' + ໄຟນ້ອຍ ' + payPts(x.small) + ' ຈຸດ' : '') + ' = ' + money(x.com) + ' + ເປົ້າທີມ ' + money(x.team) + '</div>' +
+      (adv ? '<div style="font-size:12.5px;color:#dc2626;font-weight:700">− ເບີກລ່ວງໜ້າ ' + money(adv) + '</div>' : '') +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
       (x.paid ? '<span class="badge" style="background:#d1fadf;color:#067647">✓ ຈ່າຍແລ້ວ ' + esc(x.paid.date) + '</span>' : '<button class="btn gold" style="padding:6px 12px" onclick="payOpen(\'' + esc(t.id) + '\')">💸 ຈ່າຍເງິນເດືອນ</button>') +
+      '<button class="btn ghost" style="padding:6px 12px" onclick="advOpen(\'' + esc(t.id) + '\')">💵 ເບີກລ່ວງໜ້າ</button>' +
       '<button class="btn ghost" style="padding:6px 12px" onclick="payDetail(\'' + esc(t.id) + '\')">ເບິ່ງວຽກ ›</button>' +
       '<button class="btn ghost" style="padding:6px 12px" onclick="attOpen(\'' + esc(t.id) + '\')">📝 ມາວຽກ</button><button class="btn ghost" style="padding:6px 12px" onclick="statsView(\'' + esc(t.id) + '\')">📊 ຜົນງານ</button><button class="btn ghost" style="padding:6px 12px" onclick="statsLink(\'' + esc(t.id) + '\')">🔗 ລິ້ງ</button></div></div>';
   });
@@ -2658,11 +2705,12 @@ function paySum() {
   var q = UI.pay, x = payMonth(q.m).per[q.tid];
   var att = (q.absent > 0 || q.late > 2) ? 0 : PAY.att, qua = q.photo ? Math.max(0, PAY.qua - q.rework * PAY.rework) : 0;
   var xpay = q.ot * PAY.ot + q.offH * PAY.offHalf + q.offF * PAY.offFull;
-  return { x: x, att: att, qua: qua, xpay: xpay, total: PAY.sal + x.com + x.team + att + qua + xpay };
+  var gross = PAY.sal + x.com + x.team + att + qua + xpay, adv = advSum(q.tid, q.m);
+  return { x: x, att: att, qua: qua, xpay: xpay, gross: gross, adv: adv, total: gross - adv };
 }
 function paySumHtml() {
   var t = paySum();
-  return '<div class="info" style="grid-template-columns:1fr auto;font-size:14px"><span>ເງິນເດືອນ</span><b>' + money(PAY.sal) + '</b><span>ຄ່າຈຸດ ' + payPts(t.x.pts) + ' ຈຸດ' + (t.x.small ? ' + ໄຟນ້ອຍ ' + payPts(t.x.small) : '') + '</span><b>' + money(t.x.com) + '</b><span>ເປົ້າທີມ</span><b>' + money(t.x.team) + '</b><span>ໂບນັດມາຄົບ</span><b>' + money(t.att) + '</b><span>ໂບນັດຄຸນນະພາບ</span><b>' + money(t.qua) + '</b><span>ໂອທີ + ວຽກວັນພັກ</span><b>' + money(t.xpay) + '</b><span><b>ລວມຈ່າຍ</b></span><b style="font-size:20px">' + money(t.total) + '</b></div>';
+  return '<div class="info" style="grid-template-columns:1fr auto;font-size:14px"><span>ເງິນເດືອນ</span><b>' + money(PAY.sal) + '</b><span>ຄ່າຈຸດ ' + payPts(t.x.pts) + ' ຈຸດ' + (t.x.small ? ' + ໄຟນ້ອຍ ' + payPts(t.x.small) : '') + '</span><b>' + money(t.x.com) + '</b><span>ເປົ້າທີມ</span><b>' + money(t.x.team) + '</b><span>ໂບນັດມາຄົບ</span><b>' + money(t.att) + '</b><span>ໂບນັດຄຸນນະພາບ</span><b>' + money(t.qua) + '</b><span>ໂອທີ + ວຽກວັນພັກ</span><b>' + money(t.xpay) + '</b>' + (t.adv ? '<span style="color:#dc2626">ຫັກ ເບີກລ່ວງໜ້າ</span><b style="color:#dc2626">−' + money(t.adv) + '</b>' : '') + '<span><b>ລວມຈ່າຍ</b></span><b style="font-size:20px">' + money(t.total) + '</b></div>';
 }
 function payUpd() { var e = $('paySumBox'); if (e) e.innerHTML = paySumHtml(); }
 function payRender(first) {
@@ -2688,7 +2736,8 @@ function payProofAdd(inp) {
 function paySave() {
   var q = UI.pay, t = paySum(), d = payMonth(q.m);
   if (t.x.paid) return toast('ເດືອນນີ້ຈ່າຍແລ້ວ', true);
-  var note = d.tag + ' ເດືອນ ' + money(PAY.sal) + ' · ຈຸດ ' + payPts(t.x.pts) + (t.x.small ? ' ໄຟນ້ອຍ ' + payPts(t.x.small) : '') + '=' + money(t.x.com) + ' · ທີມ ' + money(t.x.team) + ' · ມາຄົບ ' + money(t.att) + ' (ຊ້າ ' + q.late + ' ຂາດ ' + q.absent + ') · ຄຸນນະພາບ ' + money(t.qua) + ' (ແກ້ ' + q.rework + ')' + (t.xpay ? ' · ໂອທີ/ວັນອາທິດ ' + money(t.xpay) + ' (ໂອທີ ' + q.ot + ' ເຄິ່ງ ' + q.offH + ' ເຕັມ ' + q.offF + ')' : '');
+  if (t.total <= 0) return toast('ເບີກລ່ວງໜ້າຫຼາຍກວ່າ ຫຼື ເທົ່າເງິນເດືອນຮອບນີ້ — ກວດລາຍການເບີກ', true);
+  var note = d.tag + (t.adv ? ' ລວມ ' + money(t.gross) + ' − ເບີກລ່ວງໜ້າ ' + money(t.adv) + ' ·' : '') + ' ເດືອນ ' + money(PAY.sal) + ' · ຈຸດ ' + payPts(t.x.pts) + (t.x.small ? ' ໄຟນ້ອຍ ' + payPts(t.x.small) : '') + '=' + money(t.x.com) + ' · ທີມ ' + money(t.x.team) + ' · ມາຄົບ ' + money(t.att) + ' (ຊ້າ ' + q.late + ' ຂາດ ' + q.absent + ') · ຄຸນນະພາບ ' + money(t.qua) + ' (ແກ້ ' + q.rework + ')' + (t.xpay ? ' · ໂອທີ/ວັນອາທິດ ' + money(t.xpay) + ' (ໂອທີ ' + q.ot + ' ເຄິ່ງ ' + q.offH + ' ເຕັມ ' + q.offF + ')' : '');
   ask({ title: '💸 ບັນທຶກວ່າຈ່າຍແລ້ວ?', msg: techName(q.tid) + ' · ' + money(t.total) + ' ກີບ', ok: 'ບັນທຶກ' }).then(function (y) {
     if (!y) return;
     act('api_saveLaborPay', { tid: q.tid, date: q.date || today(), method: q.method, note: note, amount: t.total, days: [{ d: q.m + '-01', a: t.total }], proof: q.proof }).then(function () { toast('ບັນທຶກການຈ່າຍແລ້ວ ✓'); closeSheet(); render(); });
@@ -2717,7 +2766,7 @@ function laborDetail(tid) {
 function lbPayRow(p) {
   var th = (p.proof || []).map(function (src, i) { return '<img src="' + photoUrl(src) + '" style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer" onclick="showProof(\'' + esc(p.id) + '\',' + i + ')">'; }).join('');
   return '<div class="card" style="padding:9px 12px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(techName(p.tid)) + ' · ' + esc(p.date) + '</b><b style="color:#12a150">' + money(p.amount) + '</b></div>' +
-    '<div class="muted" style="font-size:12.5px">' + (String(p.note || '').indexOf('[ເງິນເດືອນ') === 0 ? '' : (p.days || []).length + ' ມື້: ' + (p.days || []).map(function (x) { return x.d.slice(8) + '/' + x.d.slice(5, 7); }).join(', ') + ' · ') + esc(p.method || '') + (p.note ? ' · ' + esc(p.note) : '') + '</div>' +
+    '<div class="muted" style="font-size:12.5px">' + (/^\[(ເງິນເດືອນ|ເບີກລ່ວງໜ້າ)/.test(p.note || '') ? '' : (p.days || []).length + ' ມື້: ' + (p.days || []).map(function (x) { return x.d.slice(8) + '/' + x.d.slice(5, 7); }).join(', ') + ' · ') + esc(p.method || '') + (p.note ? ' · ' + esc(p.note) : '') + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">' + (th || '<span class="muted" style="font-size:12px">ບໍ່ມີຫຼັກຖານແນບ</span>') + '<span style="flex:1"></span><button class="btn ghost" style="padding:4px 10px;font-size:12px;color:#dc2626" onclick="delLaborPay(\'' + esc(p.id) + '\')">🗑️ ຍົກເລີກ</button></div></div>';
 }
 function showProof(pid, i) {
@@ -2727,8 +2776,10 @@ function showProof(pid, i) {
   o.onclick = function () { o.remove(); }; document.body.appendChild(o);
 }
 function delLaborPay(id) {
+  var a = (S.laborPays || []).filter(function (p) { return p.id === id; })[0], am = a && String(a.note || '').match(/^\[ເບີກລ່ວງໜ້າ (\d{4}-\d{2})\]/);
+  if (am && salPaid(a.tid, am[1])) return toast('ເງິນນີ້ຖືກຫັກໃນເງິນເດືອນທີ່ຈ່າຍແລ້ວ — ຍົກເລີກໃບເງິນເດືອນກ່ອນ', true);
   ask({ title: '🗑️ ຍົກເລີກການເບີກນີ້?', msg: 'ມື້ທີ່ຢູ່ໃນການເບີກນີ້ຈະກັບເປັນ «ຍັງບໍ່ຈ່າຍ» ແລະຫຼັກຖານທີ່ແນບຈະຖືກລຶບ', ok: 'ຍົກເລີກການເບີກ' }).then(function (y) {
-    if (y) act('api_delLaborPay', id).then(function () { toast('ຍົກເລີກການເບີກແລ້ວ'); if (UI.lbSheet === 'hist') laborHistory(); else if (UI.lbTid) laborDetail(UI.lbTid); });
+    if (y) act('api_delLaborPay', id).then(function () { toast('ຍົກເລີກການເບີກແລ້ວ'); if (UI.lbSheet === 'adv' && UI.adv) advRender(); else if (UI.lbSheet === 'hist') laborHistory(); else if (UI.lbTid) laborDetail(UI.lbTid); });
   });
 }
 function laborHistory() {
