@@ -2291,9 +2291,9 @@ function statsHtml(d) {
     '<div>' + (d.paid ? 'ຈ່າຍແລ້ວ ' + esc(d.paid.date) : 'ເງິນທີ່ຄາດວ່າຈະໄດ້ເດືອນນີ້') + '</div><div style="font-size:32px;font-weight:800;color:#f0a500">' + money(d.paid ? d.paid.amount : d.total) + ' ກີບ</div>' +
     '<div style="color:#b8c2dc;font-size:12.5px">🟢 ອັບເດດ ' + esc(d.updated) + ' · ຈ່າຍຈິງຫຼັງສິ້ນເດືອນ</div></div>';
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
-    '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">🎯 ນັບເປັນເປົ້າທີມ</div></div>' +
+    '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">🎯 ບິນສຳເລັດ ນັບເປັນເປົ້າ</div></div>' +
     '<div class="card" style="margin:0;grid-column:1/-1;border-top:5px solid #16a34a"><div class="muted">🧱 ຄ່າແຮງຕິດຕັ້ງຮົ້ວ</div><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div style="font-size:26px;font-weight:800">' + (d.fenceTeam || 0) + ' ຊຸດ</div><div style="font-size:22px;font-weight:800;color:#16a34a">' + money(d.fenceFee || 0) + ' ກີບ</div></div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.fencePts || 0) + ' ຊຸດ × ' + money(PAY.pt) + ' · ລວມຢູ່ໃນເງິນຄ່າຕິດຕັ້ງແລ້ວ</div></div></div>';
-  h += '<div class="card"><h3>🎯 ເປົ້າທີມ (ດອກໄຟທີ່ຮ້ານຂາຍໄດ້)</h3><div style="position:relative;height:18px;background:rgba(148,163,184,.3);border-radius:10px;margin:24px 0"><div style="height:100%;width:' + Math.min(100, d.sold / scale * 100) + '%;background:#f0a500;border-radius:10px"></div>' +
+  h += '<div class="card"><h3>🎯 ເປົ້າທີມ (ດອກໄຟໃນບິນສຳເລັດ)</h3><div style="position:relative;height:18px;background:rgba(148,163,184,.3);border-radius:10px;margin:24px 0"><div style="height:100%;width:' + Math.min(100, d.sold / scale * 100) + '%;background:#f0a500;border-radius:10px"></div>' +
     [[40, '200,000'], [55, '500,000'], [70, '900,000']].map(function (t) { return '<div style="position:absolute;left:' + t[0] / scale * 100 + '%;top:-4px;bottom:-4px;width:2px;background:currentColor"><span style="position:absolute;top:-19px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap">' + t[0] + (d.sold >= t[0] ? ' ✅' : '') + '</span><span style="position:absolute;top:27px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap">' + t[1] + '</span></div>'; }).join('') +
     '</div><div style="text-align:center;font-weight:700">' + (nx ? '💪 ອີກ ' + (nx[0] - d.sold) + ' ດອກ ໄດ້ໂບນັດ ' + money(nx[1]) + ' ກີບ' : '🏆 ຮອດເປົ້າສູງສຸດແລ້ວ!') + '</div></div>';
   h += '<div class="card"><h3>💰 ເງິນຂອງຂ້ອຍ ມາຈາກໃສ</h3><div style="display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px">' + ST_PARTS.map(function (p) { return d[p[0]] ? '<div style="background:' + p[2] + ';flex:' + d[p[0]] + '"></div>' : ''; }).join('') + '</div>' +
@@ -2426,8 +2426,8 @@ function payMonth(m) {
     });
   });
   var tag = '[ເງິນເດືອນ ' + m + ']';
-  // ເປົ້າທີມ = ດອກໄຟທີ່ຮ້ານຂາຍໄດ້ (ບິນຢືນຢັນ/ສຳເລັດ ໃນເດືອນ)
-  var sold = (S.orders || []).reduce(function (a, o) { return a + ((o.status === 'confirmed' || o.status === 'done') && String(o.date).slice(0, 7) === m ? lampQty(o.items) : 0); }, 0);
+  // ເປົ້າທີມ = ດອກໄຟທີ່ຮ້ານຂາຍໄດ້ (ສະເພາະບິນສຳເລັດ ໃນເດືອນ)
+  var sold = (S.orders || []).reduce(function (a, o) { return a + (o.status === 'done' && String(o.date).slice(0, 7) === m ? lampQty(o.items) : 0); }, 0);
   Object.keys(per).forEach(function (id) {
     var x = per[id]; x.com = Math.round(x.pts * PAY.pt + x.small * PAY.small); x.team = payTier(sold);
     x.paid = (S.laborPays || []).filter(function (p) { return p.tid === id && String(p.note || '').indexOf(tag) === 0; })[0] || null;
@@ -2440,7 +2440,7 @@ function laborCard() {
   var d = payMonth(m), nx = payNextTier(d.sold);
   var h = '<div class="card" id="lbCard"><h3>💵 ເງິນເດືອນຊ່າງ ' + m.slice(5) + '/' + m.slice(0, 4) + '</h3>';
   if (ms.length > 1) h += '<div class="filters" style="margin:0 0 8px">' + ms.map(function (x, i) { return '<button class="fchip' + (m === x ? ' on' : '') + '" onclick="UI.payM=\'' + x + '\';render()">' + (i ? 'ເດືອນກ່ອນ' : 'ເດືອນນີ້') + '</button>'; }).join('') + '</div>';
-  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ຮ້ານຂາຍໄດ້ (ດອກ) <b>' + d.sold + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.sold)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.sold) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
+  h += '<div style="font-size:13.5px;margin-bottom:6px">🎯 ຮ້ານຂາຍໄດ້ · ບິນສຳເລັດ (ດອກ) <b>' + d.sold + '</b> · ໂບນັດເປົ້າຄົນລະ <b>' + money(payTier(d.sold)) + '</b>' + (nx ? ' · ອີກ ' + (nx[0] - d.sold) + ' ດອກ ໄດ້ ' + money(nx[1]) : ' · ເຖິງຂັ້ນສູງສຸດ 🎉') + '</div>';
   payTechs().forEach(function (t) {
     var x = d.per[t.id], base = PAY.sal + x.com + x.team;
     h += '<div class="card" style="padding:9px 12px;margin:8px 0 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">👷 ' + esc(t.name) + '</b><b>' + money(x.paid ? x.paid.amount : base) + '</b></div>' +
@@ -2454,7 +2454,7 @@ function laborCard() {
   var old = laborLedger().reduce(function (a, x) { return a + x.due; }, 0);
   if (old > 0) h += '<p style="font-size:13px;margin-top:8px">📌 ຄ່າແຮງລາຍວັນເກົ່າ (ກ່ອນ 12/2026) ຄ້າງ <b>' + money(old) + '</b> <button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="laborPaySheet()">ຈ່າຍ</button></p>';
   h += '<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="laborHistory()">📜 ປະຫວັດການຈ່າຍ + ຫຼັກຖານ</button></div>';
-  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' · ໄຟນ້ອຍ 1 ຈຸດ = ' + money(PAY.small) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ຮົ້ວ 1 ຊຸດ = ' + money(PAY.pt) + ' (ແບ່ງຕາມຈຳນວນຊ່າງ · ບໍ່ນັບໃນເປົ້າ) · ເປົ້າທີມ 40/55/70 ດອກ (ດອກໄຟທີ່ຮ້ານຂາຍໄດ້) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ) · ໂອທີ/ວັນພຸດ ບັນທຶກທີ່ «📝 ມາວຽກ»</p></div>';
+  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' · ໄຟນ້ອຍ 1 ຈຸດ = ' + money(PAY.small) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ຮົ້ວ 1 ຊຸດ = ' + money(PAY.pt) + ' (ແບ່ງຕາມຈຳນວນຊ່າງ · ບໍ່ນັບໃນເປົ້າ) · ເປົ້າທີມ 40/55/70 ດອກ (ດອກໄຟໃນບິນສຳເລັດ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ) · ໂອທີ/ວັນພຸດ ບັນທຶກທີ່ «📝 ມາວຽກ»</p></div>';
   return h;
 }
 function payDetail(tid) {
