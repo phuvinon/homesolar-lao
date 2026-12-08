@@ -3240,6 +3240,7 @@ function openDueSel() {
   var groups = {}; list.forEach(function (p) { (groups[p.supplierId] = groups[p.supplierId] || []).push(p); });
   var h = '<div class="shd"><b>🧾 ລວມບິນຄ້າງຈ່າຍ</b><button class="x" onclick="closeSheet()">✕</button></div><div class="sbody">';
   if (!list.length) { $('sheet').innerHTML = h + '<div class="empty">ບໍ່ມີບິນຄ້າງຈ່າຍ 🎉</div></div>'; openSheet(); return; }
+  h += '<button class="btn ghost full" style="margin-bottom:8px" onclick="openPayHist()">📜 ເບິ່ງໃບທີ່ຈ່າຍແລ້ວ (ປະຫວັດ)</button>';
   h += '<div class="filters"><span class="fchip" onclick="duePOs().forEach(function(p){UI.dsel[p.id]=1});openDueSel()">✓ ເລືອກທັງໝົດ</span><span class="fchip" onclick="UI.dsel={};openDueSel()">✕ ລ້າງ</span>' +
     Object.keys(groups).map(function (sid) { var s = supById(sid) || {}; return '<span class="fchip" onclick="UI.dsel={};duePOs().filter(function(p){return p.supplierId===\'' + esc(sid) + '\'}).forEach(function(p){UI.dsel[p.id]=1});openDueSel()">🏭 ' + esc(s.name || '?') + '</span>'; }).join('') + '</div>';
   Object.keys(groups).forEach(function (sid) {
@@ -3279,14 +3280,18 @@ function dueText() {
 }
 function dueShare() { window.open('https://wa.me/?text=' + encodeURIComponent(dueText()), '_blank'); }
 function duePrint() {
+  dueDoc(dueSelected().map(function (p) { var k = poCalc(p); return { sid: p.supplierId, id: p.id, date: p.date, items: p.items, total: k.total, before: p.paid || 0, pay: k.due }; }));
+}
+// paidAt = ວັນເວລາທີ່ຈ່າຍ (ວ່າງ = ໃບຄ້າງຈ່າຍ ກ່ອນຈ່າຍ)
+function dueDoc(list, paidAt) {
   var w = window.open('', '_blank'); if (!w) return toast('ອະນຸຍາດ popup ກ່ອນ', true);
-  var sel = dueSelected(), by = {}, tot = 0;
-  sel.forEach(function (p) { (by[p.supplierId] = by[p.supplierId] || []).push(p); tot += poCalc(p).due; });
+  var by = {}, tot = 0;
+  list.forEach(function (x) { (by[x.sid] = by[x.sid] || []).push(x); tot += x.pay; });
   var dmy = function (s) { var x = String(s || '').split('-'); return x.length === 3 ? x[2] + '/' + x[1] + '/' + x[0] : '—'; };
   var body = Object.keys(by).map(function (sid) {
-    var s = supById(sid) || {}, g = by[sid], gs = g.reduce(function (a, p) { return a + poCalc(p).due; }, 0);
-    return '<h3>🏭 ' + esc(s.name || '?') + (s.phone ? ' <span class="sm">· ' + esc(s.phone) + '</span>' : '') + '</h3><table><thead><tr><th style="width:100px">ເລກໃບ</th><th style="width:72px">ວັນທີ</th><th>ລາຍການ</th><th class="n" style="width:90px">ລວມ</th><th class="n" style="width:84px">ຈ່າຍແລ້ວ</th><th class="n" style="width:96px">ຄ້າງຈ່າຍ</th></tr></thead><tbody>' +
-      g.map(function (p) { var k = poCalc(p); return '<tr><td><b>' + esc(p.id) + '</b></td><td>' + dmy(p.date) + '</td><td class="sm2">' + p.items.map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ') + '</td><td class="n">' + money(k.total) + '</td><td class="n">' + (p.paid ? money(p.paid) : '—') + '</td><td class="n"><b>' + money(k.due) + '</b></td></tr>'; }).join('') +
+    var s = supById(sid) || {}, g = by[sid], gs = g.reduce(function (a, x) { return a + x.pay; }, 0);
+    return '<h3>🏭 ' + esc(s.name || '?') + (s.phone ? ' <span class="sm">· ' + esc(s.phone) + '</span>' : '') + '</h3><table><thead><tr><th style="width:100px">ເລກໃບ</th><th style="width:72px">ວັນທີ</th><th>ລາຍການ</th><th class="n" style="width:90px">ລວມ</th><th class="n" style="width:84px">ຈ່າຍແລ້ວ</th><th class="n" style="width:96px">' + (paidAt ? 'ຈ່າຍຮອບນີ້' : 'ຄ້າງຈ່າຍ') + '</th></tr></thead><tbody>' +
+      g.map(function (x) { return '<tr><td><b>' + esc(x.id) + '</b></td><td>' + dmy(x.date) + '</td><td class="sm2">' + x.items.map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ') + '</td><td class="n">' + money(x.total) + '</td><td class="n">' + (x.before ? money(x.before) : '—') + '</td><td class="n"><b>' + money(x.pay) + '</b></td></tr>'; }).join('') +
       '</tbody><tfoot><tr><td colspan="5" class="n">ລວມ ' + esc(s.name || '') + '</td><td class="n"><b>' + money(gs) + '</b></td></tr></tfoot></table>';
   }).join('');
   var css = ':root{--navy:#155a94;--amber:#f7941d;--line:#d6dee6;--soft:#f4f7fa;--ink:#1c2733}*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Noto Sans Lao",sans-serif;color:var(--ink);font-size:12.5px;line-height:1.5;background:#e8ecf0;padding:20px 8px}' +
@@ -3297,10 +3302,10 @@ function duePrint() {
     'h3{font-size:13.5px;color:var(--navy);margin:14px 0 6px}.sm{font-size:11px;color:#5b6b7b;font-weight:400}table{width:100%;border-collapse:collapse}th{background:var(--navy);color:#fff;font-size:11.5px;padding:6px;text-align:left}' +
     'td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:nth-child(even) td{background:#f8fafc}tfoot td{background:var(--soft);font-weight:600}.n{text-align:right;white-space:nowrap}.sm2{font-size:11px}' +
     '.sign{display:flex;justify-content:space-between;margin-top:30px}.sign div{width:42%;text-align:center;border-top:1px dotted #8fa0b0;padding-top:5px;font-size:12px}';
-  w.document.write('<!doctype html><html lang="lo"><head><meta charset="utf-8"><title>ບິນຄ້າງຈ່າຍ ' + today() + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet"><style>' + css + PRINT_BAR_CSS + '</style></head><body>' + printBar() + '<div class="sheet">' +
+  w.document.write('<!doctype html><html lang="lo"><head><meta charset="utf-8"><title>' + (paidAt ? 'ປະຫວັດຈ່າຍ ' + String(paidAt).slice(0, 10) : 'ບິນຄ້າງຈ່າຍ ' + today()) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet"><style>' + css + PRINT_BAR_CSS + '</style></head><body>' + printBar() + '<div class="sheet">' +
     '<div class="head"><img src="' + RC_ASSET + 'rc-logo.png"><div class="nm">HOME SOLAR</div><div class="ct">' + esc(RC_SHOP.addr) + '<br>ໂທ: ' + esc(RC_SHOP.tel) + '</div></div>' +
-    '<h1>ສະຫຼຸບບິນຄ້າງຈ່າຍຜູ້ສະໜອງ</h1><div class="sub">' + sel.length + ' ບິນ · ' + Object.keys(by).length + ' ຜູ້ສະໜອງ · ວັນທີ ' + dmy(today()) + '</div>' +
-    '<div class="tot"><span>💰 ລວມທີ່ຈະຈ່າຍ</span><b>' + money(tot) + ' ກີບ</b></div>' + body +
+    '<h1>' + (paidAt ? 'ສະຫຼຸບການຈ່າຍເງິນຜູ້ສະໜອງ ✅ ຈ່າຍແລ້ວ' : 'ສະຫຼຸບບິນຄ້າງຈ່າຍຜູ້ສະໜອງ') + '</h1><div class="sub">' + list.length + ' ບິນ · ' + Object.keys(by).length + ' ຜູ້ສະໜອງ · ' + (paidAt ? 'ຈ່າຍວັນທີ ' + dmy(String(paidAt).slice(0, 10)) + ' ' + esc(String(paidAt).slice(11, 16)) : 'ວັນທີ ' + dmy(today())) + '</div>' +
+    '<div class="tot"><span>' + (paidAt ? '✅ ລວມທີ່ຈ່າຍແລ້ວ' : '💰 ລວມທີ່ຈະຈ່າຍ') + '</span><b>' + money(tot) + ' ກີບ</b></div>' + body +
     '<div class="sign"><div>ຜູ້ກະກຽມ</div><div>ຜູ້ອະນຸມັດຈ່າຍ</div></div>' +
     '</div><script>Promise.all([document.fonts.ready].concat([].map.call(document.images,function(i){return i.complete?1:new Promise(function(r){i.onload=i.onerror=r})}))).then(function(){setTimeout(function(){print()},300)})<\/script></body></html>');
   w.document.close();
@@ -3324,14 +3329,16 @@ function duePayAll() {
 }
 
 /* ---------- 📜 ປະຫວັດການຈ່າຍຜູ້ສະໜອງ (ຈັດເປັນຮອບ) ---------- */
-// ຮອບດຽວກັນ = ຜູ້ສະໜອງດຽວກັນ ແລະ ກົດຈ່າຍຫ່າງກັນບໍ່ເກີນ 10 ນາທີ
+// ຮອບດຽວກັນ = ກົດຈ່າຍຫ່າງກັນບໍ່ເກີນ 10 ນາທີ (1 ຮອບ = 1 ໃບສະຫຼຸບ)
 function payRounds() {
   var mins = function (t) { var m = String(t).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : 0; };
   var rows = (S.poPays || []).map(function (x) { var p = poById(x.ref); return { ref: x.ref, amount: x.amount, time: x.time || x.date, date: x.date, sid: p ? p.supplierId : '', po: p }; })
-    .sort(function (a, b) { return String(a.sid).localeCompare(String(b.sid)) || String(a.time).localeCompare(String(b.time)); });
+    .sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+  var seen = {}; rows.forEach(function (r) { r.before = seen[r.ref] || 0; seen[r.ref] = r.before + r.amount; });
   var out = [], cur = null;
   rows.forEach(function (r) {
-    if (!cur || cur.sid !== r.sid || cur.date !== r.date || mins(r.time) - mins(cur.last) > 10) out.push(cur = { sid: r.sid, date: r.date, time: r.time, rows: [], total: 0 });
+    if (!cur || cur.date !== r.date || mins(r.time) - mins(cur.last) > 10) out.push(cur = { date: r.date, time: r.time, sids: [], rows: [], total: 0 });
+    if (cur.sids.indexOf(r.sid) < 0) cur.sids.push(r.sid);
     cur.last = r.time; cur.rows.push(r); cur.total += r.amount;
   });
   return out.sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
@@ -3340,35 +3347,24 @@ function payDmy(s) { var x = String(s || '').slice(0, 10).split('-'); return x.l
 function payItems(p) { return p ? p.items.map(function (it) { return it.name + (it.variant ? ' ' + it.variant : '') + ' ×' + it.qty; }).join(', ') : 'ໃບນີ້ຖືກລຶບແລ້ວ'; }
 function openPayHist(sid) {
   UI.phSup = sid || '';
-  var all = payRounds(), list = all.filter(function (r) { return !UI.phSup || r.sid === UI.phSup; });
+  var all = payRounds(), list = all.filter(function (r) { return !UI.phSup || r.sids.indexOf(UI.phSup) >= 0; });
   UI.phList = list;
-  var sids = []; all.forEach(function (r) { if (sids.indexOf(r.sid) < 0) sids.push(r.sid); });
+  var sids = []; all.forEach(function (r) { r.sids.forEach(function (id) { if (sids.indexOf(id) < 0) sids.push(id); }); });
+  var supNames = function (r) { return r.sids.map(function (id) { return (supById(id) || {}).name || '?'; }).join(', '); };
   var h = '<div class="shd"><b>📜 ປະຫວັດການຈ່າຍຜູ້ສະໜອງ</b><button class="x" onclick="closeSheet()">✕</button></div><div class="sbody">';
   h += '<div class="filters"><span class="fchip' + (UI.phSup ? '' : ' on') + '" onclick="openPayHist()">ທັງໝົດ</span>' + sids.map(function (id) { return '<span class="fchip' + (UI.phSup === id ? ' on' : '') + '" onclick="openPayHist(\'' + esc(id) + '\')">🏭 ' + esc((supById(id) || {}).name || '?') + '</span>'; }).join('') + '</div>';
   h += '<div class="card" style="padding:10px 12px">' + list.length + ' ຮອບ · ຈ່າຍລວມ <b>' + money(list.reduce(function (a, r) { return a + r.total; }, 0)) + ' ກີບ</b></div>';
   h += list.map(function (r, i) {
-    return '<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + payDmy(r.date) + '</b> <span class="muted">' + esc(String(r.time).slice(11, 16)) + '</span><div>🏭 ' + esc((supById(r.sid) || {}).name || '?') + ' · ' + r.rows.length + ' ບິນ</div></div><b class="num" style="white-space:nowrap;color:#12a150;font-size:16px">' + money(r.total) + '</b></div>' +
+    return '<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + payDmy(r.date) + '</b> <span class="muted">' + esc(String(r.time).slice(11, 16)) + '</span><div>🏭 ' + esc(supNames(r)) + ' · ' + r.rows.length + ' ບິນ</div></div><b class="num" style="white-space:nowrap;color:#12a150;font-size:16px">' + money(r.total) + '</b></div>' +
       r.rows.map(function (x) { return '<div style="border-top:1px solid var(--line);padding:6px 0;margin-top:6px;cursor:pointer" onclick="openPO(\'' + esc(x.ref) + '\')"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.ref) + ' ›</b><span class="num">' + money(x.amount) + '</span></div><div class="muted" style="font-size:12px">' + esc(payItems(x.po)) + '</div></div>'; }).join('') +
-      '<button class="btn ghost full" style="margin-top:6px" onclick="payHistPrint(' + i + ')">🖨️ PDF ຮອບນີ້</button></div>';
+      '<button class="btn ghost full" style="margin-top:6px" onclick="payHistPrint(' + i + ')">🖨️ ເບິ່ງ PDF ໃບສະຫຼຸບ</button></div>';
   }).join('') || '<div class="empty">ຍັງບໍ່ມີການຈ່າຍ</div>';
   UI.openId = null; UI.openNote = null; UI.openPO = null;
   $('sheet').innerHTML = h + '</div>'; openSheet(); $('sheet').scrollTop = 0;
 }
 function payHistPrint(i) {
-  var r = UI.phList[i], s = supById(r.sid) || {};
-  var w = window.open('', '_blank'); if (!w) return toast('ອະນຸຍາດ popup ກ່ອນ', true);
-  var rows = r.rows.map(function (x) { return '<tr><td><b>' + esc(x.ref) + '</b></td><td>' + payDmy(x.po && x.po.date) + '</td><td>' + esc(payItems(x.po)) + (x.po && x.po.note ? '<div class="m">📝 ' + esc(x.po.note) + '</div>' : '') + '</td><td class="n">' + (x.po ? money(poCalc(x.po).total) : '—') + '</td><td class="n"><b>' + money(x.amount) + '</b></td></tr>'; }).join('');
-  var css = '*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Noto Sans Lao",sans-serif;color:#1c2733;font-size:12.5px;line-height:1.5;background:#e8ecf0;padding:20px 8px}.sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:12mm}@page{size:A4;margin:0}@media print{body{background:#fff;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}}' +
-    '.head{display:flex;align-items:center;gap:12px;border-bottom:3px solid #155a94;padding-bottom:9px}.head img{width:50px;height:50px;object-fit:contain}.head .nm{flex:1;font-size:20px;font-weight:700;color:#155a94}.head .ct{font-size:11px;color:#5b6b7b;text-align:right}h1{text-align:center;font-size:18px;color:#155a94;margin:12px 0 2px}.sub{text-align:center;color:#5b6b7b;margin-bottom:10px}' +
-    '.tot{display:flex;justify-content:space-between;align-items:center;background:#ecfdf3;border:2px solid #12a150;border-radius:12px;padding:10px 16px;margin-bottom:10px}.tot b{font-size:22px;color:#067647}table{width:100%;border-collapse:collapse}th{background:#155a94;color:#fff;font-size:11.5px;padding:6px;text-align:left}td{padding:6px;border-bottom:1px solid #d6dee6;vertical-align:top}.n{text-align:right;white-space:nowrap}.m{font-size:11px;color:#5b6b7b}' +
-    '.sign{display:flex;justify-content:space-between;margin-top:36px}.sign div{width:42%;text-align:center;border-top:1px dotted #8fa0b0;padding-top:5px}';
-  w.document.write('<!doctype html><html lang="lo"><head><meta charset="utf-8"><title>ຈ່າຍ ' + esc(s.name || '') + ' ' + r.date + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet"><style>' + css + PRINT_BAR_CSS + '</style></head><body>' + printBar() + '<div class="sheet">' +
-    '<div class="head"><img src="' + RC_ASSET + 'rc-logo.png"><div class="nm">HOME SOLAR</div><div class="ct">' + esc(RC_SHOP.addr) + '<br>ໂທ: ' + esc(RC_SHOP.tel) + '</div></div>' +
-    '<h1>ໃບສະຫຼຸບການຈ່າຍເງິນຜູ້ສະໜອງ</h1><div class="sub">🏭 ' + esc(s.name || '?') + ' · ຈ່າຍວັນທີ ' + payDmy(r.date) + ' ' + esc(String(r.time).slice(11, 16)) + ' · ' + r.rows.length + ' ບິນ</div>' +
-    '<div class="tot"><span>✅ ຈ່າຍຮອບນີ້ລວມ</span><b>' + money(r.total) + ' ກີບ</b></div>' +
-    '<table><thead><tr><th style="width:105px">ເລກໃບ</th><th style="width:72px">ວັນທີສັ່ງ</th><th>ລາຍການ</th><th class="n" style="width:92px">ຍອດໃບ</th><th class="n" style="width:100px">ຈ່າຍຮອບນີ້</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    '<div class="sign"><div>ຜູ້ຈ່າຍ</div><div>ຜູ້ຮັບເງິນ</div></div></div><script>Promise.all([document.fonts.ready].concat([].map.call(document.images,function(i){return i.complete?1:new Promise(function(r){i.onload=i.onerror=r})}))).then(function(){setTimeout(function(){print()},300)})<\/script></body></html>');
-  w.document.close();
+  var r = UI.phList[i];
+  dueDoc(r.rows.map(function (x) { var p = x.po; return { sid: x.sid, id: x.ref, date: p && p.date, items: p ? p.items : [], total: p ? poCalc(p).total : 0, before: x.before, pay: x.amount }; }), r.time);
 }
 
 /* ---------- ຜູ້ສະໜອງ ---------- */
