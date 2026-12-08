@@ -347,13 +347,108 @@ html[data-theme=dark] .fab{box-shadow:0 6px 0 #8a4b27,0 0 24px rgba(232,147,95,.
 html[data-theme=dark] .seg button{box-shadow:none}html[data-theme=dark] .seg button.on{box-shadow:none}
 html[data-theme=dark] nav.tabs button.on{box-shadow:none}
 html[data-theme=dark] #app.in-fwd{box-shadow:-14px 0 30px rgba(0,0,0,.6)}
+
+/* ============ v3 SKIN · HOME SOLAR ໂລໂກ້ໃໝ່ (ກົມທ່າ #1B2B4B · ແດງ #B8242C · ເຫຼືອງ #F2B124) ============ */
+:root{--bg:#F3F5F9;--card:#fff;--soft:#EEF2F8;--line:#E2E7EF;--line2:#D3DAE6;--muted:#6B7488;--ink:#141B2D;--pri:#1B2B4B;--on-pri:#fff;--act:#1B2B4B;--acc:#F2B124;--navy:#1B2B4B;--gold:#F2B124;--red:#B8242C;--hsr:#B8242C;--hsy:#F2B124;--sh:0 1px 2px rgba(27,43,75,.06),0 6px 18px rgba(27,43,75,.07)}
+body{background:var(--bg);color:var(--ink)}
+header{background:#fff;color:var(--ink);box-shadow:0 2px 12px rgba(27,43,75,.08);border-bottom:0;position:sticky}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#1B2B4B 0 45%,#B8242C 45% 80%,#F2B124 80%)}
+.brand .logo{width:auto;height:40px;border-radius:0;background:none;padding:0}
+.brand b{display:none}.brand small{color:var(--muted);font-weight:600;border-left:2px solid var(--line);padding-left:10px;line-height:1.25;white-space:normal;max-width:120px}
+@media (max-width:420px){.brand small{display:none}.brand .logo{height:36px}}
+.chip{background:#F3F5F9;color:var(--navy);border:1px solid var(--line);box-shadow:none}.chip.gold{background:#F2B124;color:#1B2B4B}
+nav.tabs{left:10px;right:10px;bottom:10px;border:0;border-radius:24px;background:#1B2B4B;box-shadow:0 12px 30px rgba(27,43,75,.35);padding:5px 4px}
+nav.tabs button{color:#9FB0CF}nav.tabs button.on{color:#1B2B4B;background:linear-gradient(180deg,#FFD877,#F2B124);border-radius:18px;box-shadow:0 4px 10px rgba(242,177,36,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+nav.tabs .dotn{background:#B8242C}
+.fab{background:radial-gradient(circle at 35% 30%,#FF8C93,#B8242C 55%,#7E1016);color:#fff;box-shadow:0 4px 0 #5C0A0F,0 10px 20px rgba(126,16,22,.4)}
+.seg button{background:#fff;color:var(--muted)}.seg button.on{background:linear-gradient(180deg,#2E4677,#1B2B4B);color:#fff;box-shadow:0 6px 14px rgba(27,43,75,.35)}
+.sec .cnt,.fchip.on{background:#1B2B4B;color:#fff;border-color:#1B2B4B}
+.btn.pri{background:linear-gradient(180deg,#2E4677,#1B2B4B);color:#fff}
+.btn.gold{background:linear-gradient(180deg,#FFD877,#F2B124);color:#1B2B4B}
+.hav{box-shadow:0 3px 10px rgba(27,43,75,.18)}
+.nextj{background:linear-gradient(135deg,#1B2B4B,#2E4677);box-shadow:0 10px 22px rgba(27,43,75,.3)}.nextj .tm{color:#F2B124}
+.ovb{background:linear-gradient(135deg,#1B2B4B,#33507F);box-shadow:0 8px 18px rgba(27,43,75,.25)}
+.tile{box-shadow:0 10px 20px rgba(27,43,75,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.t-bl{background:linear-gradient(160deg,#3A5590,#1B2B4B)}.t-gr{background:linear-gradient(160deg,#2F7D6B,#1D5A4C)}.t-or{background:linear-gradient(160deg,#DA3F48,#B8242C)}.t-pu{background:linear-gradient(160deg,#4A5B80,#2B3A5C)}.t-pk{background:linear-gradient(160deg,#C9454C,#8E1A20)}.t-ye{background:linear-gradient(160deg,#FFD877,#F2B124);color:#1B2B4B}
+.tile i{color:#1B2B4B}.tile i.al{background:#B8242C;color:#fff}
+.quick button{box-shadow:0 2px 8px rgba(27,43,75,.1);color:#1B2B4B}
+.shd{border-bottom:3px solid #F2B124}
+.dayh.today{color:#B8242C}.cell.tdy{border-color:#F2B124}.cell.sel{border-color:#1B2B4B}
+/* ມືດ = ກົມທ່າເລິກ */
+html[data-theme=dark]{--bg:#0E1628;--card:#16223A;--soft:#1B2A46;--ink:#EEF2F8;--muted:#9AA6BB;--line:#26365A;--line2:#30426A;--pri:#F2B124;--on-pri:#1B2B4B;--act:#F2B124;--acc:#F2B124;--navy:#0E1628;--gold:#F2B124;--sh:none}
+html[data-theme=dark] body{background:radial-gradient(420px 260px at 85% -40px,rgba(242,177,36,.14),transparent 70%),#0E1628}
+html[data-theme=dark] header{background:#16223A}html[data-theme=dark] .brand .logo{filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
+html[data-theme=dark] nav.tabs{left:0;right:0;bottom:0;border-radius:0;background:rgba(22,34,58,.97);box-shadow:none}
+html[data-theme=dark] .t-bl,html[data-theme=dark] .t-gr,html[data-theme=dark] .t-or,html[data-theme=dark] .t-pu,html[data-theme=dark] .t-pk,html[data-theme=dark] .t-ye{background:#16223A;color:#EEF2F8}
+html[data-theme=dark] .tile i{background:#F2B124;color:#1B2B4B}
+html[data-theme=dark] .fab{background:#F2B124;color:#1B2B4B;box-shadow:0 0 22px rgba(242,177,36,.4)}
+/* ມິຕິປຸ່ມ: ເງົາສີກົມທ່າແທນສີສົ້ມເກົ່າ */
+.chip{box-shadow:0 3px 0 #D3DAE6,0 6px 10px rgba(27,43,75,.1)}.chip:active{box-shadow:0 1px 0 #D3DAE6}.chip.gold{box-shadow:0 3px 0 #A86E00,0 6px 10px rgba(242,177,36,.3)}
+.quick button{box-shadow:0 4px 0 #D3DAE6,0 8px 12px rgba(27,43,75,.1)}.quick button:active{box-shadow:0 1px 0 #D3DAE6}
+.seg button{box-shadow:0 3px 0 #D3DAE6,0 5px 8px rgba(27,43,75,.08)}.seg button.on{box-shadow:0 4px 0 #0D1628,0 8px 12px rgba(27,43,75,.3)}
+.ovb,.nextj{box-shadow:0 5px 0 #0D1628,0 12px 16px rgba(27,43,75,.25),inset 0 2px 0 rgba(255,255,255,.15)}
+nav.tabs button.on{box-shadow:0 4px 10px rgba(242,177,36,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme=dark] .tile .e{background:radial-gradient(circle at 32% 24%,#FFE7A8,#F2B124 55%,#B47404);box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.55),0 0 16px rgba(242,177,36,.35),0 5px 9px rgba(0,0,0,.5)}
+html[data-theme=dark] .chip{background:#1B2A46;color:#EEF2F8;border-color:#26365A;box-shadow:0 3px 0 #000}html[data-theme=dark] .chip.gold{background:#F2B124;color:#1B2B4B;box-shadow:0 3px 0 #A86E00}
+html[data-theme=dark] .fab{box-shadow:0 6px 0 #A86E00,0 0 24px rgba(242,177,36,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+html[data-theme=dark] nav.tabs button.on{background:none;color:#F2B124;box-shadow:none}
+html[data-theme=dark] .t-bl::after{background:#F2B124}
+html[data-theme=dark] .nextj,html[data-theme=dark] .ovb,html[data-theme=dark] .hav,html[data-theme=dark] .quick button{background:#16223A;border-color:#26365A}
+/* ===== ເສັ້ນສະຖານະ ແບບ C ===== */
+.stc{position:relative;padding:22px 0 0}
+.stc .bar{display:flex;gap:4px;height:42px;border-radius:14px;padding:4px;background:linear-gradient(180deg,#E3E8F0,#F4F6FA);box-shadow:inset 0 2px 5px rgba(27,43,75,.15)}
+.stc .sg{flex:1;min-width:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:#9CA6B8;cursor:pointer;position:relative;transition:.3s;white-space:nowrap}
+.stc .sg.d{color:#fff;background:linear-gradient(180deg,#3A5590,#1B2B4B);box-shadow:0 3px 6px rgba(27,43,75,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.stc .sg.c{color:#1B2B4B;background:linear-gradient(180deg,#FFD877,#F2B124);box-shadow:0 4px 10px rgba(242,177,36,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+.stc .sg.c.f{color:#fff;background:linear-gradient(180deg,#DA3F48,#B8242C);box-shadow:0 4px 10px rgba(184,36,44,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.stc .coin{position:absolute;top:-25px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#FFF3CF 0 10%,#F2B124 45%,#B47404);box-shadow:0 3px 0 #8A5800,0 8px 12px rgba(0,0,0,.25);animation:stcf 2.2s ease-in-out infinite}
+.stc .sg.f .coin{background:radial-gradient(circle at 35% 30%,#FFC1C5 0 10%,#D8343D 45%,#7E1016);box-shadow:0 3px 0 #5C0A0F,0 8px 12px rgba(0,0,0,.25);animation:none}
+.stc svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.stc .sg.d svg{width:13px;height:13px;stroke-width:2.8}
+.stc .meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;padding:0 6px}
+.stc .pct{font-size:12px;font-weight:800;color:var(--navy);margin-top:8px;display:flex;align-items:center;gap:8px}
+.stc .pb{flex:1;height:5px;border-radius:5px;background:#E6EAF1;overflow:hidden}.stc .pb i{display:block;height:100%;background:linear-gradient(90deg,#1B2B4B,#B8242C,#F2B124)}
+.stc.dim{filter:grayscale(.85);opacity:.5}.stc.dim .sg{cursor:default}
+@keyframes stcf{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+html[data-theme=dark] .stc .bar{background:#0E1628;box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}html[data-theme=dark] .stc .pct{color:#EEF2F8}
+.stbtns{display:flex;gap:8px;margin-top:12px}.stbtns button{flex:1;border:0;border-radius:12px;padding:10px 6px;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.stbtns .bpp{background:#F1EBFF;color:#4B23A8}.stbtns .bcx{background:#FDECEC;color:#B8242C}.stbtns .brs{background:linear-gradient(180deg,#2E4677,#1B2B4B);color:#fff}
+/* mini ໃນລາຍການ */
+.stm{display:inline-flex;gap:2px;width:64px;height:9px;padding:2px;border-radius:6px;background:#E6EAF1;vertical-align:middle}.stm i{flex:1;border-radius:3px}.stm i.d{background:#1B2B4B}.stm i.c{background:#F2B124}.stm i.f{background:#B8242C}
+.stl{font-size:11px;font-weight:800;margin-left:5px;vertical-align:middle}
+.strs{font-size:11.5px;color:var(--muted);margin-top:3px}
+/* ການ໌ດໝາຍເຫດ */
+.ncard{display:flex;gap:10px;margin-top:12px;border-radius:14px;padding:10px 12px;position:relative}
+.ncard.pp{background:linear-gradient(180deg,#F6F1FF,#EFE7FF);border:1px solid #DCCCFF}.ncard.cx{background:linear-gradient(180deg,#FFF3F3,#FDE7E8);border:1px solid #F5C6C9}
+.ncard .ni{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.ncard.pp .ni{background:radial-gradient(circle at 35% 30%,#C9B2FF,#6B3FD1 55%,#40208F);box-shadow:0 3px 0 #33196F}
+.ncard.cx .ni{background:radial-gradient(circle at 35% 30%,#FF9AA0,#B8242C 55%,#7E1016);box-shadow:0 3px 0 #5C0A0F}
+.ncard .nt{flex:1;min-width:0}.ncard .nh{font-size:12.5px;font-weight:800}.ncard.pp .nh{color:#4B23A8}.ncard.cx .nh{color:#B8242C}
+.ncard .rs{display:inline-block;margin:4px 0 2px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#fff}.ncard.pp .rs{color:#4B23A8}.ncard.cx .rs{color:#B8242C}
+.ncard .tx{font-size:13px;color:#141B2D;line-height:1.5;white-space:pre-wrap}.ncard .by{font-size:10.5px;color:#6B7488;margin-top:4px}.ncard .nd{font-size:12px;font-weight:800;color:#1B2B4B;margin-top:4px}
+/* ແຜ່ນເລືອກເຫດຜົນ */
+.stnd{position:fixed;inset:0;background:rgba(14,22,40,.5);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.stnp{width:100%;max-width:520px;background:#fff;color:#141B2D;border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:stnu .25s ease-out}
+.stnp .grab{width:40px;height:5px;border-radius:5px;background:#D5DBE6;margin:0 auto 10px}
+.stnp h4{margin:0 0 2px;font-size:16px}.stnp.pp h4{color:#4B23A8}.stnp.cx h4{color:#B8242C}
+.stnp .q{font-size:12px;color:#6B7488;margin:0 0 6px}
+.stnp label{display:block;font-size:12px;font-weight:700;color:#1B2B4B;margin:10px 0 6px}.stnp label i{color:#B8242C;font-style:normal}
+.stnp .chips{display:flex;flex-wrap:wrap;gap:6px}.stnp .chips span{font-size:13px;padding:6px 11px;border-radius:99px;background:#F1F3F7;cursor:pointer;border:1.5px solid transparent;font-weight:600}
+.stnp.pp .chips span.on{background:#EFE7FF;color:#4B23A8;border-color:#7C4DE0}.stnp.cx .chips span.on{background:#FDE7E8;color:#B8242C;border-color:#B8242C}
+.stnp textarea,.stnp input{width:100%;border:1.5px solid #E3E7EF;border-radius:12px;padding:9px 11px;font-family:inherit;font-size:14px;resize:none;background:#FAFBFD;color:#141B2D}
+.stnp .err{color:#B8242C;font-size:12px;margin-top:6px;display:none}
+.stnp .acts{display:flex;gap:8px;margin-top:14px}.stnp .acts button{flex:1;border:0;border-radius:14px;padding:12px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.stnp .acts .no{background:#F1F3F7;color:#6B7488}
+.stnp.pp .acts .ok{background:linear-gradient(180deg,#8058E6,#5B2BB5);color:#fff;box-shadow:0 4px 0 #3D1A80}.stnp.cx .acts .ok{background:linear-gradient(180deg,#D8343D,#9A1A21);color:#fff;box-shadow:0 4px 0 #6B0F14}
+.stnp .tip{font-size:11px;color:#6B7488;margin-top:8px}
+@keyframes stnu{from{transform:translateY(100%)}to{transform:none}}
+.pvbar{background:#1B2B4B;color:#F2B124;font-size:12px;text-align:center;padding:5px 10px;font-weight:700}
 </style>
 </head>
 <body>
 
 <header>
   <div class="hrow">
-    <div class="brand"><img class="logo" src="https://phuvinon.github.io/homesolar-lao/jobs/rc-logo.png" alt="HOME SOLAR" onerror="this.style.display='none'"><div><b>HOME SOLAR</b><small>ຕາຕະລາງວຽກ · ດອກໄຟ · ຮົ້ວ</small></div></div>
+    <div class="brand"><img class="logo" src="https://phuvinon.github.io/homesolar-lao/jobs/hs-logo.png" alt="HOME SOLAR"><div><b>HOME SOLAR</b><small>ຕາຕະລາງວຽກ ດອກໄຟ · ຮົ້ວ</small></div></div>
     <button class="chip" onclick="refresh(true)" title="ໂຫຼດໃໝ່">⟳</button>
     <button class="chip" id="themeChip" onclick="toggleTheme()" title="ສະຫຼັບ ສະຫວ່າງ / ມືດ">🌙</button>
     <button class="chip" id="setChip" style="display:none" onclick="go('settings')" title="ຕັ້ງຄ່າ">⚙️</button>
@@ -397,11 +492,11 @@ var UI = { view: 'home', pop: true, cursor: new Date(), mine: true, openId: null
 
 var STATUS = {
   pending:   { l: 'ລໍຖ້ານັດ', c: '#475467', bg: '#eaecf0' },
-  scheduled: { l: 'ນັດແລ້ວ',  c: '#1d4ed8', bg: '#dbe7ff' },
-  progress:  { l: 'ກຳລັງເຮັດ', c: '#a15c00', bg: '#fdecc8' },
-  done:      { l: 'ສຳເລັດ',   c: '#067647', bg: '#d1fadf' },
-  postponed: { l: 'ເລື່ອນ',    c: '#6d28d9', bg: '#ece4ff' },
-  cancelled: { l: 'ຍົກເລີກ',   c: '#b42318', bg: '#fee4e2' }
+  scheduled: { l: 'ນັດແລ້ວ',  c: '#1B2B4B', bg: '#DDE4F0' },
+  progress:  { l: 'ກຳລັງເຮັດ', c: '#8A5800', bg: '#FDEBC0' },
+  done:      { l: 'ສຳເລັດ',   c: '#B8242C', bg: '#FBE3E4' },
+  postponed: { l: 'ເລື່ອນ',    c: '#5B2BB5', bg: '#EFE7FF' },
+  cancelled: { l: 'ຍົກເລີກ',   c: '#7A0F15', bg: '#F3D3D5' }
 };
 var TCOL = ['#F59E0B', '#0EA5E9', '#8B5CF6', '#EF4444', '#10B981', '#64748B', '#EC4899', '#14B8A6'];
 var DOW = ['ອາທິດ', 'ຈັນ', 'ອັງຄານ', 'ພຸດ', 'ພະຫັດ', 'ສຸກ', 'ເສົາ'];
@@ -738,8 +833,8 @@ function card(j, showDate) {
   var techs = j.techIds.map(techName).join(', ');
   return '<div class="job' + (j.status === 'done' || j.status === 'cancelled' ? ' done' : '') + '" style="--tc:' + typeColor(j.type) + '" onclick="openJob(\'' + esc(j.id) + '\')">' +
     '<div class="top"><span class="t">' + esc(when) + '</span>' + (isOverdue(j) ? '<span class="badge" style="background:#fee4e2;color:#b42318">ເລີຍກຳນົດ</span>' : '') +
-    '<span class="sp"></span><span class="badge" style="background:' + st.bg + ';color:' + st.c + '">' + st.l + '</span></div>' +
-    '<div class="nm">' + esc(j.type) + ' · ' + esc(j.customer) + '</div>' +
+    '<span class="sp"></span>' + stMini(j) + '</div>' +
+    '<div class="nm">' + esc(j.type) + ' · ' + esc(j.customer) + '</div>' + stReasonLine(j) +
     (j.title ? '<div class="m">📝 ' + esc(j.title) + '</div>' : '') +
     (j.location ? '<div class="m">📍 ' + esc(j.location) + '</div>' : '') +
     '<div class="m">👷 ' + (techs ? esc(techs) : '<span style="color:#dc2626">ຍັງບໍ່ມອບໝາຍຊ່າງ</span>') + '</div>' +
@@ -966,9 +1061,7 @@ function detailHtml(j, page) {
   }
 
   // ສະຖານະ
-  h += '<div class="card"><h3>📌 ອັບເດດສະຖານະ</h3><div class="stgrid">' + Object.keys(STATUS).filter(function (k) { return S.owner || k !== 'cancelled'; }).map(function (k) {
-    return '<button class="stbtn' + (j.status === k ? ' on' : '') + '" style="background:' + STATUS[k].bg + ';color:' + STATUS[k].c + '" onclick="setStatus(\'' + esc(j.id) + '\',\'' + k + '\')">' + STATUS[k].l + '</button>';
-  }).join('') + '</div></div>';
+  h += '<div class="card"><h3>📌 ສະຖານະວຽກ</h3>' + stTimeline(j) + '</div>';
 
   // ເງິນ
   if (S.owner) {
@@ -1069,8 +1162,9 @@ function waLink(j) {
 }
 
 /* ---------- ການກະທຳ ---------- */
-function setStatus(id, s) {
+function setStatus(id, s, noted) {
   var j = jobById(id); if (j.status === s) return;
+  if ((s === 'postponed' || s === 'cancelled') && !noted) return openStNote(id, s);
   if (s === 'done' && S.owner && isPaidInstall(j) && j.date >= PAY.from && !j.points && !smallOf(j)) { toast('ໃສ່ຈຳນວນຈຸດກ່ອນ ແລ້ວເລືອກສະຖານະ «ສຳເລັດ» ແລ້ວບັນທຶກ', true); openForm(id); return; }
   var go = function () {
     optimistic(function () { var old = j.status; j.status = s; addLocalLog(id, 'status', STATUS[old].l + ' → ' + STATUS[s].l); }, 'ອັບເດດ: ' + STATUS[s].l + ' ✓', 'api_setStatus', id, s);
@@ -1084,8 +1178,88 @@ function setStatus(id, s) {
     }
   };
   if (s === 'done' && j.due > 0) return ask({ title: 'ປິດວຽກເລີຍບໍ່?', msg: 'ວຽກນີ້ຍັງຄ້າງເກັບເງິນ ' + money(j.due) + ' ກີບ\n(ບັນທຶກເງິນໄດ້ພາຍຫຼັງ)', ok: 'ປິດວຽກ' }).then(function (y) { if (y) go(); });
-  if (s === 'cancelled') return ask({ title: 'ຍົກເລີກວຽກນີ້?', msg: 'ຈະລຶບອອກຈາກ Google Calendar', ok: 'ຍົກເລີກວຽກ', danger: true }).then(function (y) { if (y) go(); });
   go();
+}
+/* ===== v3: ເສັ້ນສະຖານະແບບ C + ໝາຍເຫດ ເລື່ອນ/ຍົກເລີກ ===== */
+var STC = ['pending', 'scheduled', 'progress', 'done'];
+var STC_IC = [
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/><path d="M5 5l4 4"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'];
+var STC_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var STN_RS = { postponed: ['ລູກຄ້າຂໍເລື່ອນ', 'ຝົນຕົກ', 'ຂອງຍັງບໍ່ມາ', 'ຊ່າງບໍ່ວ່າງ', 'ລໍເງິນມັດຈຳ', 'ອື່ນໆ'],
+  cancelled: ['ລູກຄ້າຍົກເລີກ', 'ລາຄາບໍ່ຕົກລົງ', 'ໄປຊື້ຮ້ານອື່ນ', 'ຕິດຕໍ່ບໍ່ໄດ້', 'ໜ້າງານຕິດຕັ້ງບໍ່ໄດ້', 'ອື່ນໆ'] };
+function stIdx(j) { var i = STC.indexOf(j.status); return i < 0 ? 0 : i; }
+function stSide(j) { return j.status === 'postponed' || j.status === 'cancelled'; }
+// ໝາຍເຫດລ່າສຸດ ທີ່ຂຶ້ນຕົ້ນດ້ວຍ ⏸/✕ (ເກັບໃນ log ແບບ note)
+function stNoteOf(j) {
+  var pre = j.status === 'postponed' ? '⏸ ເລື່ອນ' : '✕ ຍົກເລີກ', L = S.logs[j.id] || [];
+  for (var i = L.length - 1; i >= 0; i--) {
+    var d = String(L[i].detail || '');
+    if (L[i].action === 'note' && d.indexOf(pre) === 0) {
+      var p = d.slice(pre.length).replace(/^\s*:\s*/, '').split(' · ');
+      var o = { r: p[0] || '', tx: '', d: '', who: L[i].who, time: L[i].time };
+      p.slice(1).forEach(function (x) { if (x.indexOf('ນັດໃໝ່ ') === 0) o.d = x.slice(7); else o.tx += (o.tx ? ' · ' : '') + x; });
+      return o;
+    }
+  }
+  return null;
+}
+function stTimeline(j) {
+  var side = stSide(j), cur = side ? -1 : stIdx(j), fin = cur === 3, pct = side ? 0 : Math.round((cur + 1) / 4 * 100), id = esc(j.id);
+  var h = '<div class="stc' + (side ? ' dim' : '') + '"><div class="bar">' + STC.map(function (k, n) {
+    var c = n < cur ? 'd' : n === cur ? 'c' + (fin ? ' f' : '') : '';
+    return '<div class="sg ' + c + '"' + (side ? '' : ' onclick="setStatus(\'' + id + '\',\'' + k + '\')"') + '>' + (n === cur ? '<div class="coin">' + STC_IC[n] + '</div>' : '') + (n < cur ? STC_OK : '') + STATUS[k].l + '</div>';
+  }).join('') + '</div>' +
+  '<div class="pct">ຄວາມຄືບໜ້າ <div class="pb"><i style="width:' + pct + '%"></i></div>' + pct + '%</div></div>';
+  if (side) {
+    var n = stNoteOf(j), pp = j.status === 'postponed';
+    h += '<div class="ncard ' + (pp ? 'pp' : 'cx') + '"><div class="ni">' + (pp ? '⏸' : '✕') + '</div><div class="nt"><div class="nh">' + (pp ? 'ເລື່ອນວຽກ' : 'ຍົກເລີກວຽກ') + '</div>' +
+      (n ? '<span class="rs">' + esc(n.r) + '</span>' + (n.tx ? '<div class="tx">' + esc(n.tx) + '</div>' : '') + (pp ? '<div class="nd">📅 ' + (n.d ? 'ນັດໃໝ່ ' + esc(n.d) : 'ຍັງບໍ່ມີວັນນັດໃໝ່') + '</div>' : '') + '<div class="by">ບັນທຶກໂດຍ ' + esc(n.who || '') + ' · ' + esc(n.time || '') + '</div>'
+         : '<div class="by">ບໍ່ມີໝາຍເຫດ (ວຽກເກົ່າ ກ່ອນມີລະບົບນີ້)</div>') + '</div></div>';
+    h += '<div class="stbtns"><button class="brs" onclick="setStatus(\'' + id + '\',\'' + (j.date ? 'scheduled' : 'pending') + '\')">↺ ກັບມາເຮັດຕໍ່</button></div>';
+  } else if (j.status !== 'done') {
+    h += '<div class="stbtns"><button class="bpp" onclick="setStatus(\'' + id + '\',\'postponed\')">⏸ ເລື່ອນ</button>' + (S.owner ? '<button class="bcx" onclick="setStatus(\'' + id + '\',\'cancelled\')">✕ ຍົກເລີກ</button>' : '') + '</div>';
+  }
+  return h;
+}
+function stMini(j) {
+  var st = STATUS[j.status] || STATUS.pending;
+  if (stSide(j)) return '<span class="stl" style="color:' + st.c + '">' + (j.status === 'postponed' ? '⏸ ' : '✕ ') + st.l + '</span>';
+  var cur = stIdx(j);
+  return '<span class="stm">' + STC.map(function (k, n) { return '<i class="' + (n < cur ? 'd' : n === cur ? (cur === 3 ? 'f' : 'c') : '') + '"></i>'; }).join('') + '</span><span class="stl" style="color:' + st.c + '">' + st.l + '</span>';
+}
+function stReasonLine(j) {
+  if (!stSide(j)) return ''; var n = stNoteOf(j); if (!n) return '';
+  return '<div class="strs">📝 ' + esc(n.r) + (n.d ? ' → ນັດໃໝ່ ' + esc(n.d) : '') + '</div>';
+}
+var STN = null;
+function openStNote(id, s) {
+  var j = jobById(id), pp = s === 'postponed'; STN = { id: id, s: s, r: '' };
+  var el = document.createElement('div'); el.className = 'stnd'; el.id = 'stnd';
+  el.onclick = function (e) { if (e.target === el) closeStNote(); };
+  el.innerHTML = '<div class="stnp ' + (pp ? 'pp' : 'cx') + '"><div class="grab"></div><h4>' + (pp ? '⏸ ເລື່ອນວຽກນີ້' : '✕ ຍົກເລີກວຽກນີ້') + '</h4><p class="q">' + esc(j.customer) + ' · ' + esc(j.type) + '</p>' +
+    '<label>ເຫດຜົນ <i>*</i></label><div class="chips">' + STN_RS[s].map(function (r) { return '<span onclick="pickStN(this)">' + r + '</span>'; }).join('') + '</div>' +
+    (pp ? '<label>ວັນນັດໃໝ່ (ຖ້າຮູ້ແລ້ວ)</label><input type="date" id="stnD">' : '') +
+    '<label>ໝາຍເຫດເພີ່ມເຕີມ</label><textarea id="stnT" rows="3" placeholder="' + (pp ? 'ເຊັ່ນ: ລູກຄ້າໄປຕ່າງແຂວງ ກັບມາອາທິດໜ້າ' : 'ເຊັ່ນ: ລູກຄ້າໄດ້ລາຄາຖືກກວ່າຈາກຮ້ານອື່ນ') + '"></textarea>' +
+    '<div class="err" id="stnE">ກະລຸນາເລືອກເຫດຜົນກ່ອນ</div>' +
+    '<div class="acts"><button class="no" onclick="closeStNote()">ປິດ</button><button class="ok" onclick="saveStNote()">' + (pp ? 'ບັນທຶກ ເລື່ອນ' : 'ຢືນຢັນ ຍົກເລີກ') + '</button></div>' +
+    (pp ? '' : '<div class="tip">ຍົກເລີກແລ້ວ ຈະລຶບອອກຈາກ Google Calendar · ກົດ «ກັບມາເຮັດຕໍ່» ເພື່ອກູ້ຄືນ</div>') + '</div>';
+  document.body.appendChild(el);
+}
+function pickStN(sp) { STN.r = sp.textContent; [].forEach.call(sp.parentNode.children, function (x) { x.classList.toggle('on', x === sp); }); $('stnE').style.display = 'none'; }
+function closeStNote() { var e = $('stnd'); if (e) e.remove(); STN = null; }
+function saveStNote() {
+  if (!STN || !STN.r) { $('stnE').style.display = 'block'; return; }
+  var pp = STN.s === 'postponed', parts = [STN.r], t = $('stnT').value.trim(), d = pp && $('stnD') ? $('stnD').value : '';
+  if (t) parts.push(t.replace(/ · /g, ', '));
+  if (d) { var a = d.split('-'); parts.push('ນັດໃໝ່ ' + a[2] + '/' + a[1] + '/' + a[0]); }
+  var txt = (pp ? '⏸ ເລື່ອນ: ' : '✕ ຍົກເລີກ: ') + parts.join(' · '), id = STN.id, s = STN.s;
+  closeStNote();
+  setStatus(id, s, true);
+  optimistic(function () { addLocalLog(id, 'note', txt); }, '', 'api_addNote', id, txt);
+  if (UI && typeof openJob === 'function' && $('sheet') && $('sheet').classList.contains('on')) setTimeout(function () { openJob(id); }, 60);
 }
 function addNote(id) {
   var v = $('noteIn').value.trim(); if (!v) return;
