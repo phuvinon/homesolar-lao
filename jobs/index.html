@@ -2297,7 +2297,7 @@ function statsHtml(d) {
     ST_PARTS.map(function (p) {
       var note = '';
       if (p[0] === 'att') note = d.att ? ' <small style="color:#16a34a">✓ ຍັງຮັກສາໄດ້</small>' : ' <small style="color:#dc2626">✕ ເສຍແລ້ວເດືອນນີ້</small>';
-      if (p[0] === 'qua') note = d.noPhoto ? ' <small style="color:#dc2626">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ</small>' : d.rework ? ' <small style="color:#d97706">ກັບໄປແກ້ ' + d.rework + ' ຄັ້ງ</small>' : ' <small style="color:#16a34a">✓ ເຕັມ</small>';
+      if (p[0] === 'qua') note = d.noPhoto ? (STATS || !isOwnerMe() ? ' <small style="color:#dc2626">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ</small>' : ' <small><a href="javascript:void 0" style="color:#dc2626;font-weight:700;text-decoration:underline" onclick="missPhotos(\'' + esc(d.tid) + '\',\'' + esc(d.m) + '\')">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ · ເບິ່ງ ›</a></small>') : d.rework ? ' <small style="color:#d97706">ກັບໄປແກ້ ' + d.rework + ' ຄັ້ງ</small>' : ' <small style="color:#16a34a">✓ ເຕັມ</small>';
       if (p[0] === 'fee') note = ' <small class="muted">ໄຟ ' + payPts(d.feePts) + ' ຈຸດ' + (d.fencePts ? ' · ຮົ້ວ ' + payPts(d.fencePts) + ' ຊຸດ' : '') + '</small>';
       if (p[0] === 'xpay') note = ' <small class="muted">ໂອທີ ' + (d.ot || 0) + ' ມື້ · ເຄິ່ງມື້ ' + (d.offH || 0) + ' · ເຕັມມື້ ' + (d.offF || 0) + '</small>';
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:' + p[2] + '"></i>' + p[1] + note + '</span><b>' + money(d[p[0]] || 0) + '</b></div>';
@@ -2319,6 +2319,18 @@ function statsHtml(d) {
     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span>ວັນທີ ' + k + ' · <b>' + ST_LBL[a.s] + '</b> · ' + esc(a.why || 'ບໍ່ໄດ້ບອກເຫດຜົນ') + '</span><small style="white-space:nowrap;color:' + (a.ex ? '#16a34a' : '#dc2626') + '">' + (a.ex ? 'ມີເຫດຜົນ' : 'ບໍ່ມີເຫດຜົນ') + '</small></div>';
   }).join('') + '</div>';
   return h;
+}
+// ເຈົ້າຂອງ: ວຽກໃດຂອງຊ່າງຄົນນີ້ ທີ່ຍັງຂາດຮູບກ່ອນ-ຫຼັງ
+function missPhotos(tid, m) {
+  if (STATS || !isOwnerMe()) return;
+  var list = (S.jobs || []).filter(function (j) { return j.status === 'done' && j.date && j.date >= PAY.from && j.date.slice(0, 7) === m && isPaidInstall(j) && payCrew(j).indexOf(tid) >= 0 && !((j.photosBefore || []).length && (j.photosAfter || []).length); })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var h = list.length ? list.map(function (j) {
+    var miss = [(j.photosBefore || []).length ? '' : 'ກ່ອນ', (j.photosAfter || []).length ? '' : 'ຫຼັງ'].filter(Boolean).join(' ແລະ ');
+    return '<div class="card" style="padding:9px 12px;margin-bottom:8px;cursor:pointer" onclick="closeSheet();setTimeout(function(){openJob(\'' + esc(j.id) + '\')},330)"><b>' + dayLabel(j.date) + ' · ' + esc(j.customer) + '</b><div class="muted" style="font-size:12.5px">' + esc(j.type) + '</div><div style="color:#dc2626;font-size:13px">📷 ຂາດຮູບ' + miss + ' · ກົດເພື່ອເປີດວຽກ ›</div></div>';
+  }).join('') : '<div class="empty">ບໍ່ພົບວຽກທີ່ຂາດຮູບ — ໂຫຼດແອບໃໝ່ແລ້ວລອງອີກ</div>';
+  statsSheet('📷 ວຽກຂາດຮູບ · ' + esc(techName(tid)), h, !$('sheet').classList.contains('on'));
+  $('sheet').scrollTop = 0;
 }
 function statsLoad() {
   call('api_myStats', STATS.tid, STATS.k, STATS.m).then(function (d) {
