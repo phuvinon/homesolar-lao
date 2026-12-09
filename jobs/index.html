@@ -1604,12 +1604,12 @@ function dInstall() {
   var done = S.jobs.filter(function (j) { return inPer(j) && j.status === 'done' && !isFenceJob(j); });
   var plan = S.jobs.filter(function (j) { return inPer(j) && isOpen(j) && !isFenceJob(j); });
   var sum = function (arr, k) { return arr.reduce(function (a, j) { return a + (Number(j[k]) || 0); }, 0); };
-  var pts = sum(done, 'points'), fee = sum(done, 'instFee'), pay = done.reduce(function (a, j) { return a + jobPay(j); }, 0);
+  var pts = sum(done, 'points'), smallN = done.reduce(function (a, j) { return a + smallOf(j); }, 0), fee = sum(done, 'instFee'), pay = done.reduce(function (a, j) { return a + jobPay(j); }, 0);
   var h = '<div class="sec">🔧 ການຕິດຕັ້ງ <span class="sp"></span>' + [['week', 'ທິດນີ້'], ['month', 'ເດືອນນີ້']].map(function (x) {
     return '<span class="fchip' + (UI.dPer === x[0] ? ' on' : '') + '" style="font-weight:600" onclick="UI.dPer=\'' + x[0] + '\';render()">' + x[1] + '</span>';
   }).join('') + '</div>';
   h += '<p class="muted" style="margin:-4px 2px 8px">' + lbl + ' · ນັບວຽກທີ່ສະຖານະ «ສຳເລັດ» ' + done.length + ' ວຽກ</p>';
-  h += '<div class="kpis">' + dTile(pts, 'ຈຸດທີ່ຕິດຕັ້ງແລ້ວ', 'blue') + dTile(money(fee), 'ລາຍຮັບຄ່າຕິດຕັ້ງ', '') + dTile(money(pay), 'ຄ່າແຮງຊ່າງ', 'amber') +
+  h += '<div class="kpis">' + dTile(pts, 'ຈຸດທີ່ຕິດຕັ້ງແລ້ວ', 'blue') + dTile(smallN, '🔅 ໄຟນ້ອຍ (ຈຸດ)', 'blue') + dTile(money(fee), 'ລາຍຮັບຄ່າຕິດຕັ້ງ', '') + dTile(money(pay), 'ຄ່າແຮງຊ່າງ', 'amber') +
     dTile(money(fee - pay), 'ກຳໄລຄ່າຕິດຕັ້ງ', fee - pay < 0 ? 'red' : '') + '</div>';
   h += laborCard();
   var missing = done.filter(function (j) { return !j.points; }).length;
@@ -2472,7 +2472,8 @@ function statsHtml(d) {
     '<div style="color:#b8c2dc;font-size:12.5px">🟢 ອັບເດດ ' + esc(d.updated) + ' · ຈ່າຍວັນທີ 28</div></div>';
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div class="card" style="margin:0;border-top:5px solid #2563eb"><div class="muted">🔧 ທີມຕິດຕັ້ງ</div><div style="font-size:26px;font-weight:800">' + d.team + ' ດອກ</div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.mine) + ' ດອກ</div></div>' +
     '<div class="card" style="margin:0;border-top:5px solid #f0a500"><div class="muted">🛒 ຮ້ານຂາຍໄດ້</div><div style="font-size:26px;font-weight:800">' + d.sold + ' ດອກ</div><div class="muted">🎯 ບິນສຳເລັດ ນັບເປັນເປົ້າ</div></div>' +
-    '<div class="card" style="margin:0;grid-column:1/-1;border-top:5px solid #16a34a"><div class="muted">🧱 ຄ່າແຮງຕິດຕັ້ງຮົ້ວ</div><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div style="font-size:26px;font-weight:800">' + (d.fenceTeam || 0) + ' ຊຸດ</div><div style="font-size:22px;font-weight:800;color:#16a34a">' + money(d.fenceFee || 0) + ' ກີບ</div></div><div class="muted">ສ່ວນຂອງຂ້ອຍ ' + payPts(d.fencePts || 0) + ' ຊຸດ × ' + money(PAY.pt) + ' · ລວມຢູ່ໃນເງິນຄ່າຕິດຕັ້ງແລ້ວ</div></div></div>';
+    '<div class="card" style="margin:0;grid-column:1/-1;border-top:5px solid #0ea5e9"><div class="muted">🔅 ຕິດຕັ້ງດອກໄຟນ້ອຍ</div><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div style="font-size:26px;font-weight:800">' + payPts(d.smallPts || 0) + ' ຈຸດ</div><div style="font-size:22px;font-weight:800;color:#0ea5e9">' + money(Math.round((d.smallPts || 0) * PAY.small)) + ' ກີບ</div></div><div class="muted">ຈຸດລະ ' + money(PAY.small) + ' · ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ລວມຢູ່ໃນເງິນຄ່າຕິດຕັ້ງແລ້ວ</div></div>' +
+    '<div class="card" style="margin:0;grid-column:1/-1;border-top:5px solid #16a34a"><div class="muted">🧱 ຄ່າແຮງຕິດຕັ້ງຮົ້ວ</div><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div style="font-size:26px;font-weight:800">' + (d.fenceTeam || 0) + ' ຊຸດ</div><div style="font-size:22px;font-weight:800;color:#16a34a">' + money(d.fenceFee || 0) + ' ກີບ</div></div><div class="muted">ຂ້ອຍເຮັດ ' + (d.fenceMine === undefined ? payPts(d.fencePts || 0) : d.fenceMine) + ' ຊຸດ · ໄດ້ສະເລ່ຍຊຸດລະ ' + money(Math.round((d.fenceMine || d.fencePts) ? (d.fenceFee || 0) / (d.fenceMine === undefined ? d.fencePts : d.fenceMine) : PAY.pt)) + ' (ຊຸດລະ ' + money(PAY.pt) + ' ແບ່ງຕາມຈຳນວນຊ່າງ · ໄປ 2 ຄົນ = ' + money(PAY.pt / 2) + ') · ລວມຢູ່ໃນເງິນຄ່າຕິດຕັ້ງແລ້ວ</div></div></div>';
   h += '<div class="card"><h3>🎯 ເປົ້າທີມ (ດອກໄຟໃນບິນສຳເລັດ)</h3><div style="position:relative;height:18px;background:rgba(148,163,184,.3);border-radius:10px;margin:24px 0"><div style="height:100%;width:' + Math.min(100, d.sold / scale * 100) + '%;background:#f0a500;border-radius:10px"></div>' +
     [[40, '200,000'], [55, '500,000'], [70, '900,000']].map(function (t) { return '<div style="position:absolute;left:' + t[0] / scale * 100 + '%;top:-4px;bottom:-4px;width:2px;background:currentColor"><span style="position:absolute;top:-19px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap">' + t[0] + (d.sold >= t[0] ? ' ✅' : '') + '</span><span style="position:absolute;top:27px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap">' + t[1] + '</span></div>'; }).join('') +
     '</div><div style="text-align:center;font-weight:700">' + (nx ? '💪 ອີກ ' + (nx[0] - d.sold) + ' ດອກ ໄດ້ໂບນັດ ' + money(nx[1]) + ' ກີບ' : '🏆 ຮອດເປົ້າສູງສຸດແລ້ວ!') + '</div></div>';
@@ -2481,7 +2482,7 @@ function statsHtml(d) {
       var note = '';
       if (p[0] === 'att') note = d.att ? ' <small style="color:#16a34a">✓ ຍັງຮັກສາໄດ້</small>' : ' <small style="color:#dc2626">✕ ເສຍແລ້ວເດືອນນີ້</small>';
       if (p[0] === 'qua') note = d.noPhoto ? (STATS || !isOwnerMe() ? ' <small style="color:#dc2626">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ</small>' : ' <small><a href="javascript:void 0" style="color:#dc2626;font-weight:700;text-decoration:underline" onclick="missPhotos(\'' + esc(d.tid) + '\',\'' + esc(d.m) + '\')">ຮູບກ່ອນ-ຫຼັງ ຍັງຂາດ ' + d.noPhoto + ' ວຽກ · ເບິ່ງ ›</a></small>') : d.rework ? ' <small style="color:#d97706">ກັບໄປແກ້ ' + d.rework + ' ຄັ້ງ</small>' : ' <small style="color:#16a34a">✓ ເຕັມ</small>';
-      if (p[0] === 'fee') note = ' <small class="muted">ໄຟ ' + payPts(d.feePts) + ' ຈຸດ' + (d.smallPts ? ' · ໄຟນ້ອຍ ' + payPts(d.smallPts) + ' ຈຸດ × ' + money(PAY.small) : '') + (d.fencePts ? ' · ຮົ້ວ ' + payPts(d.fencePts) + ' ຊຸດ' : '') + '</small>';
+      if (p[0] === 'fee') note = ' <small class="muted">ໄຟ ' + payPts(d.feePts) + ' ຈຸດ' + (d.smallPts ? ' · ໄຟນ້ອຍ ' + payPts(d.smallPts) + ' ຈຸດ × ' + money(PAY.small) : '') + (d.fencePts ? ' · ຮົ້ວ ' + (d.fenceMine === undefined ? payPts(d.fencePts) : d.fenceMine) + ' ຊຸດ' : '') + '</small>';
       if (p[0] === 'xpay') note = ' <small class="muted">ໂອທີ ' + (d.ot || 0) + ' ມື້ · ເຄິ່ງມື້ ' + (d.offH || 0) + ' · ເຕັມມື້ ' + (d.offF || 0) + '</small>';
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:' + p[2] + '"></i>' + p[1] + note + '</span><b>' + money(d[p[0]] || 0) + '</b></div>';
     }).join('') + '</div>';
@@ -2603,6 +2604,7 @@ function payMonth(m) {
     crew.forEach(function (id) {
       var x = per[id]; if (isPaidInstall(j)) x.pts += (j.points || 0) / crew.length;
       x.small += smallOf(j) / crew.length;
+      if (isFenceJob(j)) { x.fence = (x.fence || 0) + (j.points || 0) / crew.length; x.fenceN = (x.fenceN || 0) + (j.points || 0); }
       if ((j.points || smallOf(j)) && isPaidInstall(j)) x.jobs.push({ j: j, n: crew.length });
       if (isPaidInstall(j) && !((j.photosBefore || []).length && (j.photosAfter || []).length)) x.noPhoto++;
     });
@@ -2670,7 +2672,7 @@ function laborCard() {
   payTechs().forEach(function (t) {
     var x = d.per[t.id], adv = advSum(t.id, m), base = PAY.sal + x.com + x.team - (x.paid ? 0 : adv);
     h += '<div class="card" style="padding:9px 12px;margin:8px 0 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">👷 ' + esc(t.name) + '</b><b>' + money(x.paid ? x.paid.amount : base) + '</b></div>' +
-      '<div class="muted" style="font-size:12.5px">ເງິນເດືອນ ' + money(PAY.sal) + ' + ຄ່າຈຸດ ' + payPts(x.pts) + ' ຈຸດ' + (x.small ? ' + ໄຟນ້ອຍ ' + payPts(x.small) + ' ຈຸດ' : '') + ' = ' + money(x.com) + ' + ເປົ້າທີມ ' + money(x.team) + '</div>' +
+      '<div class="muted" style="font-size:12.5px">ເງິນເດືອນ ' + money(PAY.sal) + ' + ຄ່າຈຸດ ' + payPts(x.pts - (x.fence || 0)) + ' ຈຸດ + ໄຟນ້ອຍ ' + payPts(x.small) + ' ຈຸດ' + (x.fenceN ? ' + ຮົ້ວ ' + x.fenceN + ' ຊຸດ (ຊຸດລະ ' + money(Math.round((x.fence || 0) * PAY.pt / x.fenceN)) + ')' : '') + ' = ' + money(x.com) + ' + ເປົ້າທີມ ' + money(x.team) + '</div>' +
       (adv ? '<div style="font-size:12.5px;color:#dc2626;font-weight:700">− ເບີກລ່ວງໜ້າ ' + money(adv) + '</div>' : '') +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
       (x.paid ? '<span class="badge" style="background:#d1fadf;color:#067647">✓ ຈ່າຍແລ້ວ ' + esc(x.paid.date) + '</span>' : '<button class="btn gold" style="padding:6px 12px" onclick="payOpen(\'' + esc(t.id) + '\')">💸 ຈ່າຍເງິນເດືອນ</button>') +
@@ -2682,7 +2684,7 @@ function laborCard() {
   var old = laborLedger().reduce(function (a, x) { return a + x.due; }, 0);
   if (old > 0) h += '<p style="font-size:13px;margin-top:8px">📌 ຄ່າແຮງລາຍວັນເກົ່າ (ກ່ອນ 12/2026) ຄ້າງ <b>' + money(old) + '</b> <button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="laborPaySheet()">ຈ່າຍ</button></p>';
   h += '<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="laborHistory()">📜 ປະຫວັດການຈ່າຍ + ຫຼັກຖານ</button></div>';
-  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' · ໄຟນ້ອຍ 1 ຈຸດ = ' + money(PAY.small) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ຮົ້ວ 1 ຊຸດ = ' + money(PAY.pt) + ' (ແບ່ງຕາມຈຳນວນຊ່າງ · ບໍ່ນັບໃນເປົ້າ) · ເປົ້າທີມ 40/55/70 ດອກ (ດອກໄຟໃນບິນສຳເລັດ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ) · ໂອທີ/ວັນອາທິດ ບັນທຶກທີ່ «📝 ມາວຽກ»</p></div>';
+  h += '<p class="muted" style="font-size:12px;margin-top:6px">1 ຈຸດ = ' + money(PAY.pt) + ' · ໄຟນ້ອຍ 1 ຈຸດ = ' + money(PAY.small) + ' ແບ່ງຕາມຈຳນວນຊ່າງໃນວຽກ · ຮົ້ວ 1 ຊຸດ = ' + money(PAY.pt) + ' (ໄປ 2 ຄົນ = ' + money(PAY.pt / 2) + ' ຕໍ່ຄົນ · ບໍ່ນັບໃນເປົ້າ) · ເປົ້າທີມ 40/55/70 ດອກ (ດອກໄຟໃນບິນສຳເລັດ) = 200,000/500,000/900,000 ຕໍ່ຄົນ · ມາຄົບ ' + money(PAY.att) + ' · ຄຸນນະພາບ ' + money(PAY.qua) + ' (ໃສ່ຕອນຈ່າຍ) · ໂອທີ/ວັນອາທິດ ບັນທຶກທີ່ «📝 ມາວຽກ»</p></div>';
   return h;
 }
 function payDetail(tid) {
