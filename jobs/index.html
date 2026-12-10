@@ -1078,6 +1078,8 @@ function detailHtml(j, page) {
         return '<div class="eq" onclick="reprintReceipt(' + r.no + ')"><span style="flex:1">🧾 ' + esc(rcNo(r)) + ' · ' + esc(r.date) + '</span><b>' + money(r.total) + '</b><span class="badge" style="background:#eef4ff;color:#1d4ed8">🖨️ ພິມຄືນ</span></div>';
       }).join('') + '</div>';
     h += expCard(j);
+    h += '<div class="card"><h3>🔒 ຮູບລາຍຮັບ · ສະລິບລູກຄ້າໂອນ <span class="muted">(' + photoArr(j, 'in').length + ')</span></h3><p class="muted" style="font-size:12px;margin:-4px 0 6px">ເຫັນສະເພາະເຈົ້າຂອງ — ຊ່າງບໍ່ເຫັນ</p>' + photoGrid(j, 'in') + '</div>';
+    h += '<div class="card"><h3>🔒 ຮູບລາຍຈ່າຍ · ບິນ/ສະລິບ <span class="muted">(' + photoArr(j, 'out').length + ')</span></h3><p class="muted" style="font-size:12px;margin:-4px 0 6px">ເຫັນສະເພາະເຈົ້າຂອງ — ຊ່າງບໍ່ເຫັນ (ຈຳນວນເງິນໃສ່ທີ່ກາດລາຍຈ່າຍ)</p>' + photoGrid(j, 'out') + '</div>';
   } // ຊ່າງ: ບໍ່ສະແດງເງິນໃດໆ
 
   // ອຸປະກອນ
@@ -1140,8 +1142,10 @@ function shareJob(id, reset) {
     ask({ title: 'ປ່ຽນລິ້ງໃໝ່?', msg: 'ລິ້ງເກົ່າທີ່ສົ່ງໄປແລ້ວ ຈະເປີດບໍ່ໄດ້ອີກ (ໃຊ້ເມື່ອສົ່ງຜິດຄົນ)', ok: 'ປ່ຽນລິ້ງ', danger: true }).then(function (y) { if (y) shareJob(id, true); });
   };
 }
+var PHOTO_KEYS = { before: 'photosBefore', after: 'photosAfter', 'in': 'photosIn', out: 'photosOut' };
+function photoArr(j, kind) { return j[PHOTO_KEYS[kind]] || []; }
 function photoGrid(j, kind) {
-  var arr = kind === 'before' ? j.photosBefore : j.photosAfter;
+  var arr = photoArr(j, kind);
   return '<div class="photos">' + arr.map(function (p) {
     return '<div class="ph" onclick="viewPhoto(\'' + esc(p.length > 200 ? '' : p) + '\',this)"><img loading="lazy" src="' + esc(photoUrl(p)) + '" alt="">' +
       (S.owner ? '<button class="del" onclick="event.stopPropagation();delPhoto(\'' + esc(j.id) + '\',\'' + kind + '\',' + arr.indexOf(p) + ')">✕</button>' : '') + '</div>';
@@ -1287,7 +1291,7 @@ function delJob(id) {
   });
 }
 function delPhoto(id, kind, idx) {
-  var j = jobById(id), arr = kind === 'before' ? j.photosBefore : j.photosAfter;
+  var j = jobById(id), arr = photoArr(j, kind);
   ask({ title: 'ລຶບຮູບນີ້?', ok: 'ລຶບ', danger: true }).then(function (y) { if (y) act('api_delPhoto', id, kind, arr[idx]); });
 }
 var PHOTO_TARGET = null;
@@ -5221,12 +5225,13 @@ var MOCK = (function () {
     api_recordPay: function (c, id, n) { need(c); var j = find(id); j.collected += n; log(id, c, 'pay', 'ເກັບເງິນໄດ້ ' + money(n) + ' ກີບ'); return all(c); },
     api_shareLink: function (c, id, reset) { need(c); var j = find(id); if (!j.shareKey || reset) j.shareKey = newKey(); if (reset) log(id, c, 'share', 'ປ່ຽນລິ້ງແຊໃໝ່ (ລິ້ງເກົ່າໃຊ້ບໍ່ໄດ້)'); return all(c); },
     api_uploadPhoto: function (c, id, kind, data) {
-      var j = find(id, c); (kind === 'before' ? j.photosBefore : j.photosAfter).push(data);
-      log(id, c, 'photo', 'ໃສ່ຮູບ' + (kind === 'before' ? 'ກ່ອນ' : 'ຫຼັງ') + 'ຕິດຕັ້ງ'); return all(c);
+      if (kind === 'in' || kind === 'out') need(c);
+      var j = find(id, c), k = PHOTO_KEYS[kind]; (j[k] = j[k] || []).push(data);
+      log(id, c, 'photo', 'ໃສ່ຮູບ'); return all(c);
     },
     api_delPhoto: function (c, id, kind, p) {
-      need(c); var j = find(id), k = kind === 'before' ? 'photosBefore' : 'photosAfter';
-      j[k] = j[k].filter(function (x) { return x !== p; }); return all(c);
+      need(c); var j = find(id), k = PHOTO_KEYS[kind];
+      j[k] = (j[k] || []).filter(function (x) { return x !== p; }); return all(c);
     },
     api_saveSettings: function (c, o) {
       need(c);
