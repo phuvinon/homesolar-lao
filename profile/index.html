@@ -334,7 +334,7 @@ function apply(){const n=document.getElementById('in-name').value.trim(),p=docum
  localStorage.setItem('hs_name',n);localStorage.setItem('hs_phone',p);
  $('.v-phone').forEach(e=>e.textContent=p||'020 ____ ____');$('.v-name').forEach(e=>e.textContent=n||'............');qr(p);
  document.title='HOME_SOLAR_Profile'+(n?'_'+n:'');}
-function fit(){const w=Math.min(1,(window.innerWidth-12)/794);document.getElementById('wrap').style.zoom=w;}
+function fit(){const w=Math.min(1,(document.documentElement.clientWidth-12)/794);document.getElementById('wrap').style.zoom=w;}
 function savePdf(){if(!document.getElementById('in-phone').value.trim()){alert('ກະລຸນາໃສ່ເບີໂທຂອງທ່ານກ່ອນ');return}apply();window.print();}
 window.addEventListener('beforeprint',()=>document.getElementById('wrap').style.zoom=1);
 window.addEventListener('afterprint',fit);window.addEventListener('resize',fit);
